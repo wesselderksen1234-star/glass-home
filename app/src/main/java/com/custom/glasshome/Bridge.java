@@ -681,6 +681,77 @@ public class Bridge {
         return o.toString();
     }
 
+
+    // TiviMate-gids (XMLTV): native ophalen (geen CORS, ook http en .gz) en streamend lezen, zodat grote gidsen de app niet vertragen.
+    private volatile String epgRes = null; private volatile boolean epgBusy = false;
+    @JavascriptInterface
+    public void epgStart(final String url, final String want) {
+        if (epgBusy) return; epgBusy = true; epgRes = null;
+        new Thread(() -> {
+            JSONObject out = new JSONObject();
+            try {
+                java.util.Set<String> w = new java.util.HashSet<>();
+                if (want != null) for (String x : want.split("\\|")) if (x.trim().length() > 0) w.add(x.trim().toLowerCase());
+                String u = url.trim(); java.net.HttpURLConnection c = null; java.io.InputStream in = null;
+                for (int i = 0; i < 5; i++) {
+                    c = (java.net.HttpURLConnection) new java.net.URL(u).openConnection();
+                    c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setInstanceFollowRedirects(false);
+                    c.setRequestProperty("User-Agent", "TiviMate/5.0 (Android TV)"); c.setRequestProperty("Accept-Encoding", "gzip");
+                    int code = c.getResponseCode();
+                    if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) { u = new java.net.URL(new java.net.URL(u), c.getHeaderField("Location")).toString(); c.disconnect(); continue; }
+                    if (code != 200) { out.put("err", "HTTP " + code); break; }
+                    in = new java.io.BufferedInputStream(c.getInputStream(), 65536); break;
+                }
+                if (in != null) {
+                    in.mark(4); int b1 = in.read(), b2 = in.read(); in.reset();
+                    if (b1 == 0x1f && b2 == 0x8b) in = new java.util.zip.GZIPInputStream(in, 65536);
+                    org.xmlpull.v1.XmlPullParser xp = android.util.Xml.newPullParser();
+                    xp.setInput(in, null);
+                    java.text.SimpleDateFormat df = new java.text.SimpleDateFormat("yyyyMMddHHmmss Z", java.util.Locale.US);
+                    java.text.SimpleDateFormat df0 = new java.text.SimpleDateFormat("yyyyMMddHHmmss", java.util.Locale.US);
+                    long now = System.currentTimeMillis();
+                    java.util.Map<String, String> names = new java.util.HashMap<>();
+                    JSONArray arr = new JSONArray(); int nprog = 0;
+                    String chId = null, tag = null; String pCh = null; long pA = 0, pB = 0; String pT = "", pD = "", pI = ""; boolean inProg = false, keep = false;
+                    for (int ev = xp.getEventType(); ev != org.xmlpull.v1.XmlPullParser.END_DOCUMENT && arr.length() < 80; ev = xp.next()) {
+                        if (ev == org.xmlpull.v1.XmlPullParser.START_TAG) {
+                            tag = xp.getName();
+                            if ("channel".equals(tag)) chId = xp.getAttributeValue(null, "id");
+                            else if ("programme".equals(tag)) {
+                                nprog++; pCh = xp.getAttributeValue(null, "channel"); pT = ""; pD = ""; pI = "";
+                                pA = pt(df, df0, xp.getAttributeValue(null, "start")); pB = pt(df, df0, xp.getAttributeValue(null, "stop"));
+                                String nm = names.containsKey(pCh) ? names.get(pCh) : pCh;
+                                keep = pA <= now && now < pB && (w.isEmpty() || w.contains(String.valueOf(pCh).toLowerCase()) || w.contains(String.valueOf(nm).toLowerCase()));
+                                inProg = true;
+                            } else if (inProg && keep && "icon".equals(tag)) pI = String.valueOf(xp.getAttributeValue(null, "src"));
+                        } else if (ev == org.xmlpull.v1.XmlPullParser.TEXT) {
+                            if (chId != null && "display-name".equals(tag) && !names.containsKey(chId)) names.put(chId, xp.getText().trim());
+                            else if (inProg && keep && "title".equals(tag) && pT.length() == 0) pT = xp.getText().trim();
+                            else if (inProg && keep && "desc".equals(tag) && pD.length() == 0) pD = xp.getText().trim();
+                        } else if (ev == org.xmlpull.v1.XmlPullParser.END_TAG) {
+                            String n = xp.getName(); tag = null;
+                            if ("channel".equals(n)) chId = null;
+                            else if ("programme".equals(n)) {
+                                if (keep) { JSONObject o = new JSONObject(); o.put("ch", pCh); o.put("c", names.containsKey(pCh) ? names.get(pCh) : pCh); o.put("t", pT); o.put("d", pD.length() > 400 ? pD.substring(0, 400) : pD); o.put("img", pI); o.put("a", pA); o.put("b", pB); arr.put(o); }
+                                inProg = false; keep = false;
+                            }
+                        }
+                    }
+                    out.put("list", arr); out.put("channels", names.size()); out.put("programmes", nprog);
+                    try { in.close(); } catch (Exception e) { }
+                }
+            } catch (Exception e) { try { out.put("err", e.getClass().getSimpleName() + ": " + e.getMessage()); } catch (Exception x) { } }
+            epgRes = out.toString(); epgBusy = false;
+        }).start();
+    }
+    private static long pt(java.text.SimpleDateFormat df, java.text.SimpleDateFormat df0, String v) {
+        if (v == null) return 0; v = v.trim();
+        try { return df.parse(v).getTime(); } catch (Exception e) { }
+        try { return df0.parse(v.length() >= 14 ? v.substring(0, 14) : v).getTime(); } catch (Exception e) { return 0; }
+    }
+    @JavascriptInterface
+    public String epgResult() { if (epgBusy) return ""; String r = epgRes; epgRes = null; return r == null ? "" : r; }
+
     @JavascriptInterface
     public String platform() {
         return "androidtv";
