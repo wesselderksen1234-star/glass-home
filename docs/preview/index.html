@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--GH_BUILD:3.8.5-->
+<!DOCTYPE html><!--GH_BUILD:3.8.6-->
 <html lang="nl" style="background:#05060a url(splash5.png) center/cover no-repeat"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover">
 <title>Glass Home</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -1657,7 +1657,7 @@ module.exports = QRRSBlock;
 
 };
 var Q=R("./index"),E=R("./QRErrorCorrectLevel");window.ghQR=function(t){var q=new Q(-1,E.M);q.addData(t);q.make();var n=q.getModuleCount(),p="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))p+="M"+(c+2)+" "+(r+2)+"h1v1h-1z";return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="'+p+'" fill="#000"/></svg>';};})();</script>
-<script type="text/plain" id="ghv">GH_BUILD:3.8.5</script>
+<script type="text/plain" id="ghv">GH_BUILD:3.8.6</script>
 <div id="intro"><div class="orb"></div><div class="ghw"><svg class="ghl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
 <defs>
 <linearGradient id="gl" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".96"/><stop offset=".55" stop-color="#e9ecf6" stop-opacity=".78"/><stop offset="1" stop-color="#c9cfe6" stop-opacity=".6"/></linearGradient>
@@ -2619,7 +2619,20 @@ function dgJank(f,j){DG.mf=(DG.mf||0)*0.6+f;DG.mj=(DG.mj||0)*0.6+j;const lt=Math
    const x=sysS();if(x&&x.thermal>=2&&!DG.hot){DG.hot=1;DG.tune=1;DG.tuneT=Date.now();PRE.clear();dgLog("actie","Apparaat is warm: voorladen beperkt en video-voorbeeld later gestart");}else if(x&&x.thermal<2&&DG.hot){DG.hot=0;}}}
  if(S.dgAuto===0||f<40)return;const r=j/f;if(r>0.35&&!DG.auto){DG.auto=1;const n=PRE.size;PRE.clear();dgLog("actie","Beeld haperde ("+Math.round(r*100)+"% schokken, "+f+" frames): "+n+" opgeslagen afbeeldingen opgeruimd en voorladen even gepauzeerd");}
  if(DG.auto)DG.autoT=Date.now();}
-setInterval(()=>{if(DG.auto&&Date.now()-DG.autoT>5*6e4){DG.auto=0;dgLog("actie","Beeld weer vloeiend: voorladen weer aan");}},6e4);
+setInterval(()=>{if(DG.auto&&Date.now()-DG.autoT>5*6e4){DG.auto=0;dgLog("actie","Beeld weer vloeiend: voorladen weer aan");}dgCare();},6e4);
+// ---- geleerde regels (uit metingen op de Streamer), automatisch toegepast zonder dat je iets ziet veranderen ----
+// 1. onthouden wat werkt: afstemming blijft na herstart staan (7 dagen) i.p.v. elke keer opnieuw leren
+function dgKeep(){try{S.dgL={tune:DG.tune?1:0,fb:DG.fbSlow?1:0,t:Date.now()};save()}catch(e){}}
+try{if(S.dgL&&Date.now()-S.dgL.t<6048e5&&S.dgAuto!==0){if(S.dgL.tune){DG.tune=1;DG.tuneT=Date.now()}if(S.dgL.fb){DG.fbSlow=1;DG.fbT=Date.now()}}}catch(e){}
+// 2. elke minuut een korte controle: geheugen, verborgen videospeler, lege rijen
+function dgCare(){if(S.dgAuto===0||document.hidden)return;const x=sysS();
+ // geheugen bijna vol (andere apps op de achtergrond): opgeslagen afbeeldingen en een stilstaande videospeler opruimen
+ if(x&&(x.lowMem||(x.memAvail&&x.memAvail<380))){if(!DG.memLow){DG.memLow=1;const n=PRE.size;PRE.clear();try{if(!pv&&PVW&&PVW.parentNode===$("pvhold")){PVF.src="about:blank";PVW.remove();PVW=PVF=null;}}catch(e){}dgLog("actie","Werkgeheugen bijna vol ("+x.memAvail+" MB vrij): "+n+" afbeeldingen en de stilstaande videospeler opgeruimd");}}else if(DG.memLow&&x&&x.memAvail>600)DG.memLow=0;
+ // een stilstaande videospeler na 3 minuten niet gebruiken helemaal sluiten (scheelt geheugen en processor)
+ try{if(!pv&&PVW&&PVW.parentNode===$("pvhold")&&Date.now()-(window.ghLastKey||0)>18e4){PVF.src="about:blank";PVW.remove();PVW=PVF=null;}}catch(e){}
+ // lege nieuwsrij terwijl er bronnen zijn: opnieuw proberen (met tijdslimiet)
+ try{if(!NW.length&&NWS().src.length&&Date.now()-(DG.nwT||0)>3e5){DG.nwT=Date.now();loadNews(1).then(()=>{if(NW.length){dgLog("actie","Nieuwsvideo's waren leeg: opnieuw opgehaald ("+NW.length+")");drawLive();}}).catch(()=>{});}}catch(e){}
+ dgKeep();}
 function dgFps(){return DG.fps||0}
 let dgRaf=0;function sysS(){try{if(window.GHAndroid&&GHAndroid.sysStats){DG.sys=JSON.parse(GHAndroid.sysStats()||"{}");DG.sys.t=Date.now();}}catch(e){}return DG.sys||null}
 function dgMeasure(on){if(on)sysS();if(on&&!dgRaf){let n=0,t0=performance.now(),pv0=0,mx=0;const f=t=>{n++;if(pv0){const d=t-pv0;if(d>mx)mx=d;}pv0=t;if(t-t0>=1000){DG.fps=Math.round(n*1000/(t-t0));DG.ftw=Math.round(mx);mx=0;n=0;t0=t;}dgRaf=requestAnimationFrame(f)};dgRaf=requestAnimationFrame(f);}if(!on&&dgRaf){cancelAnimationFrame(dgRaf);dgRaf=0;}}
@@ -3052,7 +3065,7 @@ function hero(fast){clearTimeout(hTk);const x=TZ.r>0?(TZ.rows[TZ.r].items||[])[T
  // pas wisselen als je even stilstaat: tijdens bladeren niets zwaars
  hTk=setTimeout(function w(){if(Date.now()-(window.ghLastKey||0)<350){hTk=setTimeout(w,200);return}go()},fast?0:380);}
 let cT=0;function clock(){clearTimeout(cT);const c=$("tzclk");if(!c)return;const d=new Date();c.textContent=d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
- const w=$("tzwx"),x=WX&&WX.current;if(w)w.innerHTML=x?wxIcon(x.weather_code,x.is_day)+Math.round(x.temperature_2m)+"°":"";cT=setTimeout(clock,60000-d.getSeconds()*1000);}
+ const w=$("tzwx"),x=WX&&WX.current;if(w)w.innerHTML=x?wxIcon(x.weather_code,x.is_day)+Math.round(x.temperature_2m)+"°":"";try{const v=root.querySelector('.zd[data-r="1"][data-i="0"] b');if(v&&TZ.tab===3)v.textContent=d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})}catch(e){}cT=setTimeout(clock,60000-d.getSeconds()*1000);}
 // ---------- bediening ----------
 TZ.key=function(k,e){e.preventDefault();const R=TZ.r,row=TZ.els[R]||[],I=TZ.i[R]||0,gr=R>0&&TZ.rows[R].k==="gr";
  if(k===37){if(I>0){TZ.i[R]=I-1;paint()}return}

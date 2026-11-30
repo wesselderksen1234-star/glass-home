@@ -112,7 +112,7 @@ function hero(fast){clearTimeout(hTk);const x=TZ.r>0?(TZ.rows[TZ.r].items||[])[T
  // pas wisselen als je even stilstaat: tijdens bladeren niets zwaars
  hTk=setTimeout(function w(){if(Date.now()-(window.ghLastKey||0)<350){hTk=setTimeout(w,200);return}go()},fast?0:380);}
 let cT=0;function clock(){clearTimeout(cT);const c=$("tzclk");if(!c)return;const d=new Date();c.textContent=d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
- const w=$("tzwx"),x=WX&&WX.current;if(w)w.innerHTML=x?wxIcon(x.weather_code,x.is_day)+Math.round(x.temperature_2m)+"°":"";cT=setTimeout(clock,60000-d.getSeconds()*1000);}
+ const w=$("tzwx"),x=WX&&WX.current;if(w)w.innerHTML=x?wxIcon(x.weather_code,x.is_day)+Math.round(x.temperature_2m)+"°":"";try{const v=root.querySelector('.zd[data-r="1"][data-i="0"] b');if(v&&TZ.tab===3)v.textContent=d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"})}catch(e){}cT=setTimeout(clock,60000-d.getSeconds()*1000);}
 // ---------- bediening ----------
 TZ.key=function(k,e){e.preventDefault();const R=TZ.r,row=TZ.els[R]||[],I=TZ.i[R]||0,gr=R>0&&TZ.rows[R].k==="gr";
  if(k===37){if(I>0){TZ.i[R]=I-1;paint()}return}
