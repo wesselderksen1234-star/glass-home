@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--GH_BUILD:3.8.6-->
+<!DOCTYPE html><!--GH_BUILD:3.8.7-->
 <html lang="nl" style="background:#05060a url(splash5.png) center/cover no-repeat"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover">
 <title>Glass Home</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -1657,7 +1657,7 @@ module.exports = QRRSBlock;
 
 };
 var Q=R("./index"),E=R("./QRErrorCorrectLevel");window.ghQR=function(t){var q=new Q(-1,E.M);q.addData(t);q.make();var n=q.getModuleCount(),p="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))p+="M"+(c+2)+" "+(r+2)+"h1v1h-1z";return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="'+p+'" fill="#000"/></svg>';};})();</script>
-<script type="text/plain" id="ghv">GH_BUILD:3.8.6</script>
+<script type="text/plain" id="ghv">GH_BUILD:3.8.7</script>
 <div id="intro"><div class="orb"></div><div class="ghw"><svg class="ghl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
 <defs>
 <linearGradient id="gl" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".96"/><stop offset=".55" stop-color="#e9ecf6" stop-opacity=".78"/><stop offset="1" stop-color="#c9cfe6" stop-opacity=".6"/></linearGradient>
@@ -2602,7 +2602,8 @@ document.addEventListener("keydown",()=>{PST.keys++;pstLast=performance.now();if
 // ---------- Systeem en prestaties: apparaatprofiel, vangnetten en logboek (licht: meet alleen bij fouten, schokken of als het overzicht open is) ----------
 const DG={log:[],act:0,fd:{},auto:0,autoT:0,lastErr:{}};try{DG.log=JSON.parse(localStorage.getItem("ghLog")||"[]").slice(-100)}catch(e){}
 const DGN={"epg.local":"TiviMate-gids","site.api.espn.com":"ESPN (sport)","feeds.nos.nl":"NOS","www.nu.nl":"NU.nl","www.rtlnieuws.nl":"RTL Nieuws","www.googleapis.com":"YouTube","api.spotify.com":"Spotify","api.themoviedb.org":"TMDB","api.open-meteo.com":"Weer","api.energyzero.nl":"Stroomprijs","raw.githubusercontent.com":"KNMI-codes / updates","api.trakt.tv":"Trakt","api.rss2json.com":"RSS-hulp"};
-function dgLog(lv,m){const t=Date.now(),k=lv+m;const ks=Object.keys(DG.lastErr);if(ks.length>60)ks.forEach(x=>{if(t-DG.lastErr[x]>6e4)delete DG.lastErr[x]});if(DG.lastErr[k]&&t-DG.lastErr[k]<6e4)return;DG.lastErr[k]=t;DG.log.push({t,lv,m:String(m).slice(0,180)});if(DG.log.length>100)DG.log.splice(0,DG.log.length-100);clearTimeout(DG.sv);DG.sv=setTimeout(()=>{try{localStorage.setItem("ghLog",JSON.stringify(DG.log))}catch(e){}},2000);if(lv==="actie")DG.act++;dgDot();}
+function dgLogKeep(){try{clearTimeout(window.dgKT);window.dgKT=setTimeout(dgKeep,500)}catch(e){}}
+function dgLog(lv,m){if(lv==="actie")dgLogKeep();const t=Date.now(),k=lv+m;const ks=Object.keys(DG.lastErr);if(ks.length>60)ks.forEach(x=>{if(t-DG.lastErr[x]>6e4)delete DG.lastErr[x]});if(DG.lastErr[k]&&t-DG.lastErr[k]<6e4)return;DG.lastErr[k]=t;DG.log.push({t,lv,m:String(m).slice(0,180)});if(DG.log.length>100)DG.log.splice(0,DG.log.length-100);clearTimeout(DG.sv);DG.sv=setTimeout(()=>{try{localStorage.setItem("ghLog",JSON.stringify(DG.log))}catch(e){}},2000);if(lv==="actie")DG.act++;dgDot();}
 function fdMark(u,ok,err){if(!ok&&/playlistNotFound|channelNotFound|commentThreads|^HTTP 404$/.test(err||""))return;let h="";try{h=new URL(u).host}catch(e){return}const n=DGN[h];if(!n)return;const f=DG.fd[n]||(DG.fd[n]={});const was=f.ok;f.ok=ok;f.t=Date.now();if(ok){f.err="";if(was===0)dgLog("info",n+" werkt weer");}else{f.err=err||"fout";dgLog("fout",n+": "+f.err);}}
 addEventListener("error",e=>{dgLog("fout",(e.message||"Scriptfout")+(e.lineno?" (regel "+e.lineno+")":""))});
 addEventListener("unhandledrejection",e=>{const r=e.reason;if(typeof r==="number"||r===0)return;dgLog("fout","Onafgehandeld: "+((r&&r.message)||r))});
@@ -2621,9 +2622,9 @@ function dgJank(f,j){DG.mf=(DG.mf||0)*0.6+f;DG.mj=(DG.mj||0)*0.6+j;const lt=Math
  if(DG.auto)DG.autoT=Date.now();}
 setInterval(()=>{if(DG.auto&&Date.now()-DG.autoT>5*6e4){DG.auto=0;dgLog("actie","Beeld weer vloeiend: voorladen weer aan");}dgCare();},6e4);
 // ---- geleerde regels (uit metingen op de Streamer), automatisch toegepast zonder dat je iets ziet veranderen ----
-// 1. onthouden wat werkt: afstemming blijft na herstart staan (7 dagen) i.p.v. elke keer opnieuw leren
+// 1. onthouden wat werkt: afstemming blijft altijd bewaard (ook na herstart of update) i.p.v. elke keer opnieuw leren
 function dgKeep(){try{S.dgL={tune:DG.tune?1:0,fb:DG.fbSlow?1:0,t:Date.now()};save()}catch(e){}}
-try{if(S.dgL&&Date.now()-S.dgL.t<6048e5&&S.dgAuto!==0){if(S.dgL.tune){DG.tune=1;DG.tuneT=Date.now()}if(S.dgL.fb){DG.fbSlow=1;DG.fbT=Date.now()}}}catch(e){}
+try{if(S.dgL&&S.dgAuto!==0){if(S.dgL.tune){DG.tune=1;DG.tuneT=Date.now()}if(S.dgL.fb){DG.fbSlow=1;DG.fbT=Date.now()}}}catch(e){}
 // 2. elke minuut een korte controle: geheugen, verborgen videospeler, lege rijen
 function dgCare(){if(S.dgAuto===0||document.hidden)return;const x=sysS();
  // geheugen bijna vol (andere apps op de achtergrond): opgeslagen afbeeldingen en een stilstaande videospeler opruimen
