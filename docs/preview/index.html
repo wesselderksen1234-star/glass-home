@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--GH_BUILD:3.7.4-->
+<!DOCTYPE html><!--GH_BUILD:3.7.5-->
 <html lang="nl" style="background:#05060a url(splash5.png) center/cover no-repeat"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover">
 <title>Glass Home</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -392,6 +392,8 @@ body:not(.det) #det,#panel:not(.open),#toast:not(.on),body:not(.amb) #amb{-webki
 .board.sb .mc,.board.sb .stp,.board.sb .ac,.board.sb .vt{clip-path:inset(0 round 24px);overflow:hidden;backface-visibility:hidden}
 .board.sb .bi.focus{outline:3px solid rgba(255,255,255,.92);outline-offset:-3px;box-shadow:none}
 #s-sport{content-visibility:auto;contain-intrinsic-size:auto 1400px}
+/* Streamer: zelfde bewegingen, maar via de grafische chip i.p.v. elk beeld opnieuw tekenen */
+body.perf .f{transition:transform .28s cubic-bezier(.2,.9,.25,1)!important}body.perf #shelf .f.foc{transition:transform .45s cubic-bezier(.2,.9,.25,1)!important}body.perf .capt{transition:opacity .25s!important}body.perf #s-cont,body.perf #s-live,body.perf #s-sport{transition:opacity .35s!important}
 #full .dgsum{display:flex;gap:12px;margin:4px 0 18px}#full .dgsum span{padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.08);font-size:18px}#full .dgsum b{font-size:20px}
 #full .dgl{display:flex;flex-direction:column;gap:6px}#full .dr{display:grid;grid-template-columns:120px 150px 1fr;gap:14px;align-items:baseline;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.05);font-size:18px;line-height:1.35}
 #full .dr i{font-style:normal;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.5px;padding:3px 8px;border-radius:8px;text-align:center}#full .dr i.r{background:rgba(239,68,68,.25);color:#fca5a5}#full .dr i.b{background:rgba(59,130,246,.25);color:#93c5fd}#full .dr i.g{background:rgba(34,197,94,.22);color:#86efac}#full .dr i.n{background:rgba(255,255,255,.1);color:#ddd}#full .dr time{opacity:.6;font-size:15px}
@@ -1655,7 +1657,7 @@ module.exports = QRRSBlock;
 
 };
 var Q=R("./index"),E=R("./QRErrorCorrectLevel");window.ghQR=function(t){var q=new Q(-1,E.M);q.addData(t);q.make();var n=q.getModuleCount(),p="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))p+="M"+(c+2)+" "+(r+2)+"h1v1h-1z";return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="'+p+'" fill="#000"/></svg>';};})();</script>
-<script type="text/plain" id="ghv">GH_BUILD:3.7.4</script>
+<script type="text/plain" id="ghv">GH_BUILD:3.7.5</script>
 <div id="intro"><div class="orb"></div><div class="ghw"><svg class="ghl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
 <defs>
 <linearGradient id="gl" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".96"/><stop offset=".55" stop-color="#e9ecf6" stop-opacity=".78"/><stop offset="1" stop-color="#c9cfe6" stop-opacity=".6"/></linearGradient>
@@ -2582,13 +2584,13 @@ function preShelf(){if(DG.auto)return;clearTimeout(window.psT);const sa=shelfApp
 // ---------- prestatiemeting (anoniem, versleuteld, alleen voor jezelf): hoe vloeiend draait Glass Home op deze tv ----------
 const PST={f:0,j:0,big:0,max:0,lt:0,ltms:0,keys:0,t0:Date.now()};let pstOn=0,pstLast=0;
 try{new PerformanceObserver(l=>l.getEntries().forEach(e=>{PST.lt++;PST.ltms+=Math.round(e.duration)})).observe({entryTypes:["longtask"]})}catch(e){}
-document.addEventListener("keydown",()=>{PST.keys++;pstLast=performance.now();if(pstOn)return;pstOn=1;let prev=0;const f=t=>{if(prev){const d=t-prev;PST.f++;if(d>50){PST.j++;if(pv)PST.jv=(PST.jv||0)+1;else if(Date.now()-(window.fbAt||0)<1300)PST.jb=(PST.jb||0)+1;else if(Date.now()-(window.rowAt||0)<700)PST.jr=(PST.jr||0)+1;}if(d>250)PST.big++;if(d>PST.max)PST.max=Math.round(d)}prev=t;if(performance.now()-pstLast<2500)requestAnimationFrame(f);else{pstOn=0;dgJank(PST.f-(window.dgF0||0),PST.j-(window.dgJ0||0));window.dgF0=PST.f;window.dgJ0=PST.j;}};requestAnimationFrame(f);},true);
+document.addEventListener("keydown",()=>{PST.keys++;pstLast=performance.now();if(pstOn)return;pstOn=1;let prev=0;const f=t=>{if(prev){const d=t-prev;PST.f++;if(d>50){PST.j++;if(pv)PST.jv=(PST.jv||0)+1;else if(Date.now()-(window.fbAt||0)<1300)PST.jb=(PST.jb||0)+1;else if(Date.now()-(window.rowAt||0)<700)PST.jr=(PST.jr||0)+1;}if(d>250)PST.big++;if(d>PST.max)PST.max=Math.round(d)}prev=t;if(performance.now()-pstLast<2500)requestAnimationFrame(f);else{pstOn=0;{let df=PST.f-(window.dgF0||0),dj=PST.j-(window.dgJ0||0);if(df<0||dj<0){df=PST.f;dj=PST.j;}dgJank(df,Math.min(dj,df));}window.dgF0=PST.f;window.dgJ0=PST.j;}};requestAnimationFrame(f);},true);
 
 // ---------- Systeem en prestaties: apparaatprofiel, vangnetten en logboek (licht: meet alleen bij fouten, schokken of als het overzicht open is) ----------
 const DG={log:[],act:0,fd:{},auto:0,autoT:0,lastErr:{}};try{DG.log=JSON.parse(localStorage.getItem("ghLog")||"[]").slice(-100)}catch(e){}
 const DGN={"site.api.espn.com":"ESPN (sport)","feeds.nos.nl":"NOS","www.nu.nl":"NU.nl","www.rtlnieuws.nl":"RTL Nieuws","www.googleapis.com":"YouTube","api.spotify.com":"Spotify","api.themoviedb.org":"TMDB","api.open-meteo.com":"Weer","api.energyzero.nl":"Stroomprijs","raw.githubusercontent.com":"KNMI-codes / updates","api.trakt.tv":"Trakt","api.rss2json.com":"RSS-hulp"};
 function dgLog(lv,m){const t=Date.now(),k=lv+m;const ks=Object.keys(DG.lastErr);if(ks.length>60)ks.forEach(x=>{if(t-DG.lastErr[x]>6e4)delete DG.lastErr[x]});if(DG.lastErr[k]&&t-DG.lastErr[k]<6e4)return;DG.lastErr[k]=t;DG.log.push({t,lv,m:String(m).slice(0,180)});if(DG.log.length>100)DG.log.splice(0,DG.log.length-100);clearTimeout(DG.sv);DG.sv=setTimeout(()=>{try{localStorage.setItem("ghLog",JSON.stringify(DG.log))}catch(e){}},2000);if(lv==="actie")DG.act++;dgDot();}
-function fdMark(u,ok,err){if(!ok&&/playlistNotFound|channelNotFound/.test(err||""))return;let h="";try{h=new URL(u).host}catch(e){return}const n=DGN[h];if(!n)return;const f=DG.fd[n]||(DG.fd[n]={});const was=f.ok;f.ok=ok;f.t=Date.now();if(ok){f.err="";if(was===0)dgLog("info",n+" werkt weer");}else{f.err=err||"fout";dgLog("fout",n+": "+f.err);}}
+function fdMark(u,ok,err){if(!ok&&/playlistNotFound|channelNotFound|commentThreads|^HTTP 404$/.test(err||""))return;let h="";try{h=new URL(u).host}catch(e){return}const n=DGN[h];if(!n)return;const f=DG.fd[n]||(DG.fd[n]={});const was=f.ok;f.ok=ok;f.t=Date.now();if(ok){f.err="";if(was===0)dgLog("info",n+" werkt weer");}else{f.err=err||"fout";dgLog("fout",n+": "+f.err);}}
 addEventListener("error",e=>{dgLog("fout",(e.message||"Scriptfout")+(e.lineno?" (regel "+e.lineno+")":""))});
 addEventListener("unhandledrejection",e=>{const r=e.reason;if(typeof r==="number"||r===0)return;dgLog("fout","Onafgehandeld: "+((r&&r.message)||r))});
 const DPROF=(()=>{const t=!!TOUCH||/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);return P==="webos"?{n:"LG-tv",pre:50}:P==="android"?{n:"Google TV Streamer",pre:60}:t?{n:"Telefoon",pre:70}:{n:"Computer",pre:120};})();
@@ -2685,7 +2687,7 @@ async function summarize0(k){const it=ITEMS[k];if(!it)return;if(it.tv){it.zeg=it
  const fb=()=>fill(it.yt?"Deze video is nu populair bij kijkers.":it.sp?(it.s+" van "+it.c+(it.genres&&it.genres.length?", in de stijl "+it.genres.join(", "):"")+"."):(it.ov||"Geen omschrijving beschikbaar."),it.yt||it.sp?why(it):"",it.yt||it.sp?"":"Omschrijving: TMDB");
  const ak=key("claude"),gk=key("gemini");if((!ak&&!gk)||it.kind==="playlist")return fb();
  let ctx="";
- try{if(it.yt){const tok=await ytToken().catch(()=>"");const cu0="https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&order=relevance&maxResults=25&videoId="+it.v,yk0=key("youtube");const d=yk0?await j(cu0+"&key="+yk0):await j(cu0,{headers:{Authorization:"Bearer "+tok}});
+ try{if(it.yt){const tok=await ytToken().catch(()=>"");const cu0="https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&order=relevance&maxResults=25&videoId="+it.v,yk0=key("youtube");if(!yk0)throw 0;const d=await j(cu0+"&key="+yk0);
    ctx=d.items.map(x=>"- "+x.snippet.topLevelComment.snippet.textOriginal.slice(0,200)).join("\n");}
   else if(!it.sp){const d=await j("https://api.themoviedb.org/3/"+it.type+"/"+it.id+"/reviews?api_key="+key("tmdb"),{signal:tmo(8000)});
    ctx=(d.results||[]).slice(0,6).map(x=>"- ("+((x.author_details||{}).rating||"?")+"/10) "+x.content.slice(0,700)).join("\n");}}catch(e){}
@@ -2770,6 +2772,9 @@ function mediaFocus(el){let it=null,box=null;
  clearTimeout(fbT);fbT=setTimeout(function fbg0(){if(Date.now()-(window.ghLastKey||0)<(DG.fbSlow?900:500)){fbT=setTimeout(fbg0,250);return}const c=fr===3&&el&&el.dataset.c?CONT[+el.dataset.c]:null;const u0=(it&&fr===3&&(it.big||it.img))||(c&&c.img),u=u0||(mode==="home"&&fr>=2&&HERO.length&&HERO[hi]&&HERO[hi].big);window.fbH=!u0;if(u){const tk=window.fbTok=(window.fbTok||0)+1;preImg(u).then(()=>{if(window.fbTok!==tk)return;window.fbAt=Date.now();$("fbg").style.backgroundImage=cu(u);document.body.classList.add("fb")})}else document.body.classList.remove("fb")},800);
  if(it&&!it.act&&!it.tv&&!it.sp)pvT=fr===1?setTimeout(()=>startPreview(box,it),6000):setTimeout(function g(){const d=Date.now()-(window.ghLastKey||0),need=DG.tune?650:(document.body.classList.contains("perf")?380:220);if(d<need){pvT=setTimeout(g,need-d);return}startPreview(box,it)},DG.tune?650:(document.body.classList.contains("perf")?380:220));pvPrefetch();}
 document.addEventListener("scroll",e=>{const t=e.target;if(t&&t.scrollTop!==undefined&&t.scrollHeight>t.clientHeight+50&&t!==document.body)document.body.classList.toggle("dn2",t.scrollTop>160)},true);
+// secties verschuiven met transform (soepel) i.p.v. top (zwaar) op de Streamer
+(function(){const ids=["s-cont","s-live","s-sport"],last={};let go=0;setTimeout(()=>{ids.forEach(id=>{const e=$(id);if(e)last[id]=e.offsetTop});go=1},2500);
+ new MutationObserver(()=>{if(!go||!document.body.classList.contains("perf"))return;ids.forEach(id=>{const e=$(id);if(!e)return;if(e.style.display==="none"){last[id]=null;return}const nt=e.offsetTop,ot=last[id];last[id]=nt;if(ot==null||ot===nt||Math.abs(ot-nt)>1600)return;e.style.transition="none";e.style.transform="translateY("+(ot-nt)+"px)";e.getBoundingClientRect();e.style.transition="transform .5s cubic-bezier(.2,.9,.25,1),opacity .35s";e.style.transform="";});}).observe(document.body,{attributes:true,attributeFilter:["class"]});})();
 function paint(){if(mode==="lg"){lgFocus();return;}document.body.classList.toggle("dn",mode==="home"&&fr>=2);const nf=(rows[fr]||[])[fi];rows.forEach(r=>r.forEach(e=>{if(e!==nf&&e.classList.contains("focus"))e.classList.remove("focus")}));$("rail").classList.toggle("open",(fr===0||fr===6)&&mode==="home");
  const el=rows[fr][fi];if(!el||mode!=="home"){detail(-1);mediaFocus(null);capPaint(null);return;}el.classList.add("focus");
  const pr=el.parentNode;if(pr.classList.contains("row")||pr.classList.contains("srow")){const sl=Math.max(0,(el._ol!=null?el._ol:(el._ol=el.offsetLeft))-200);if(pr._sl!==sl){pr._sl=sl;pr.scrollLeft=sl;}}
