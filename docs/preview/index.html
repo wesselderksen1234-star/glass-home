@@ -2739,7 +2739,7 @@ function pvPrefetch(){if(fr!==3||mode!=="home")return;const r=rows[3]||[];[0,1,-
 var PVM=!!(window.Element&&Element.prototype.moveBefore),PVW=null,PVF=null,PVN=0;
 function pvHold(){let h=$("pvhold");if(!h){h=document.createElement("div");h.id="pvhold";h.style.cssText="position:fixed;left:-4000px;top:0;width:440px;height:248px;overflow:hidden;pointer-events:none";document.body.appendChild(h);}return h;}
 function pvMake(){PVW=document.createElement("div");PVW.className="pv";PVF=document.createElement("iframe");PVF.setAttribute("allow","autoplay; encrypted-media");PVF.setAttribute("frameborder","0");PVF.style.cssText="border:0;pointer-events:none";PVF.tabIndex=-1;
- PVF.addEventListener("load",()=>{if(pv&&pv.persist&&pv.msg)try{PVF.contentWindow.postMessage(pv.msg,"*")}catch(e){}});PVF.src=PVPG+"?p=7#warm=1";PVW.appendChild(PVF);pvHold().appendChild(PVW);}
+ PVF.addEventListener("load",()=>{if(pv&&pv.persist&&pv.msg)try{PVF.contentWindow.postMessage(pv.msg,"*")}catch(e){}});PVF.src=PVPG+"?p=8#warm=1";PVW.appendChild(PVF);pvHold().appendChild(PVW);}
 function pvMove(par,ref){try{par.moveBefore(PVW,ref)}catch(e){par.insertBefore(PVW,ref)}}
 function pvPark(){if(!PVW)return;if(!PVW.isConnected){PVW=PVF=null;return;}PVW.classList.remove("on");if(PVW.parentNode!==$("pvhold"))pvMove(pvHold(),null);clearTimeout(window.pvIdle);window.pvIdle=setTimeout(()=>{if(pv||!PVW||PVW.parentNode!==$("pvhold"))return;try{PVF.src="about:blank"}catch(e){}PVW.remove();PVW=PVF=null;},9e4);}
 function isShort(it){if(!it||!it.yt)return false;if(it.vt===0||it.vt===1)return!!it.vt;if(/#shorts?\b/i.test(it.t||""))return true;const m=/^(?:(\d+):)?(\d+):(\d+)$/.exec(String(it.du||"").replace(/[^\d:]/g,""));if(m){const sec=(+(m[1]||0))*3600+(+m[2])*60+(+m[3]);return sec>0&&sec<=60;}return false;}
@@ -2758,7 +2758,7 @@ async function startPreview(box,it){const k0=it.v||it.id||it.t;const vid=await (
   addEventListener("message",on);return;}
  const w=document.createElement("div");w.className="pv"+(isShort(it)?" vert":"");const f=document.createElement("iframe");f.setAttribute("allow","autoplay; encrypted-media");f.setAttribute("frameborder","0");
  f.style.cssText="border:0;pointer-events:none";f.tabIndex=-1;
- f.src=PVPG+"?p=7#v="+encodeURIComponent(vid)+"&s="+(it.yt?0:6)+"&vol=60";w.appendChild(f);box.insertBefore(w,box.firstChild);
+ f.src=PVPG+"?p=8#v="+encodeURIComponent(vid)+"&s="+(it.yt?0:6)+"&vol=60";w.appendChild(f);box.insertBefore(w,box.firstChild);
  const me={box:w,player:{destroy:()=>{try{f.contentWindow.postMessage({cmd:"stop"},"*")}catch(e){}f.src="about:blank"}},f};pv=me;
  const on=e=>{if(!e.data||e.data.gh!=="yt"||e.source!==f.contentWindow)return;if(pv!==me){removeEventListener("message",on);return;}
   if(e.data.state==="playing")w.classList.add("on");if(e.data.error!=null){const YTE={2:"ongeldige video",5:"speler-fout",100:"video bestaat niet meer",101:"insluiten niet toegestaan",150:"insluiten niet toegestaan",timeout:"laden duurde te lang",api:"YouTube-speler niet bereikbaar",load:"laden mislukt"};try{dgLog("fout","YouTube-voorbeeld: "+(YTE[e.data.error]||e.data.error)+" ("+vid+")")}catch(x){}removeEventListener("message",on);w.remove();if(pv===me)pv=null;kb();}};
