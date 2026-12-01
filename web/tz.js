@@ -102,7 +102,7 @@ function draw(){build();const top=$("tztop");top.innerHTML=TABS.map((t,n)=>'<div
  if(TZ.r>=TZ.els.length)TZ.r=TZ.els.length-1;clock();paint(1);}
 function lazy(){for(let r=Math.max(1,TZ.r-1);r<=TZ.r+2&&r<TZ.els.length;r++)(TZ.els[r]||[]).forEach(e=>{const u=e.dataset.bg;if(u){e.style.backgroundImage=cu(u);e.removeAttribute("data-bg")}});}
 function paint(fast){const R=TZ.r,row=TZ.els[R]||[];let I=TZ.i[R]||0;if(I>=row.length)I=Math.max(0,row.length-1);TZ.i[R]=I;
- const prev=root.querySelector(".on");if(prev)prev.classList.remove("on");const el=row[I];if(el)el.classList.add("on");
+ root.querySelectorAll(".za.on,.zc.on,.zd.on,.zb.on,.zi.on").forEach(p=>p.classList.remove("on"));const el=row[I];if(el)el.classList.add("on");
  // rij in beeld schuiven (alleen transform)
  const col=$("tzcol"),rs=col.children;let y=0,sb=0;for(let k=0;k<R-1&&k<rs.length;k++)sb+=rs[k].offsetHeight;if(R>=3)y=sb+436;else if(R===2)y=sb;col.style.transform="translateY("+(-y)+"px)";
  const t=TZ.trk[R];if(t&&el){const x=Math.max(0,el.offsetLeft-(R===1&&TZ.rows[1].k==="ap"?0:24));t.style.transform="translateX("+(-Math.min(x,Math.max(0,t.scrollWidth-1728)))+"px)";}
@@ -111,7 +111,7 @@ function paint(fast){const R=TZ.r,row=TZ.els[R]||[];let I=TZ.i[R]||0;if(I>=row.l
  lazy();hero(fast);}
 let hTk=0,hCur="tzA";
 function hero(fast){clearTimeout(hTk);const x=TZ.r>0?(TZ.rows[TZ.r].items||[])[TZ.i[TZ.r]||0]:((TZ.rows[1]||{}).items||[])[0];
- const go=()=>{if(!x){return}$("tzk").textContent=x.hk||"";$("tzh").textContent=x.h||x.t||"";$("tzp").textContent=x.p0||"";let u=x.img;if(!u){const f=(x.ap&&ITEMS.find(it=>it.a===x.i&&!it.yt&&(it.big||it.img)))||ITEMS.find(it=>!it.yt&&!it.sp&&it.big)||CONT.find(c=>c.img);if(f){u=f.big||f.img;if(!x.d)$("tzp").textContent="Aanbevolen: "+f.t;}}if(!u){$("tzA").classList.remove("on");$("tzB").classList.remove("on");return;}const nx=$(hCur==="tzA"?"tzB":"tzA");const im=new Image();im.onload=()=>{nx.style.backgroundImage=cu(u);nx.classList.add("on");$(hCur).classList.remove("on");hCur=nx.id;};im.src=u;};
+ const go=()=>{if(!x){return}$("tzk").textContent=x.hk||"";$("tzh").textContent=x.h||x.t||"";$("tzp").textContent=x.p0||"";let u=x.img;if(!u&&x.ap){/* alleen iets van die app zelf; YouTube zonder aanraders: nieuwste YouTube-video uit het nieuws */let f=ITEMS.find(it=>it.a===x.i&&(it.big||it.img));if(!f&&x.i===0&&NW.length)f=NW.find(n=>n.img);if(f){u=f.big||f.img;$("tzp").textContent=(x.i===0?"Op YouTube: ":"Aanbevolen: ")+f.t;}}if(!u){$("tzA").classList.remove("on");$("tzB").classList.remove("on");return;}const nx=$(hCur==="tzA"?"tzB":"tzA");const im=new Image();im.onload=()=>{nx.style.backgroundImage=cu(u);nx.classList.add("on");$(hCur).classList.remove("on");hCur=nx.id;};im.src=u;};
  // pas wisselen als je even stilstaat: tijdens bladeren niets zwaars
  hTk=setTimeout(function w(){if(Date.now()-(window.ghLastKey||0)<350){hTk=setTimeout(w,200);return}go()},fast?0:380);}
 let cT=0;function clock(){clearTimeout(cT);const c=$("tzclk");if(!c)return;const d=new Date();c.textContent=d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
