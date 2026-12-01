@@ -40,7 +40,7 @@ body.amb #tz{opacity:0;pointer-events:none}
 #tz .zc .zpb{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.25)}
 #tz .zc .zpb i{display:block;height:100%;background:#fff}
 #tz .za{position:relative;flex:none;width:256px;height:144px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:24px;font-weight:800;transition:transform .18s cubic-bezier(.2,.8,.2,1);overflow:hidden}
-#tz .za.zname b{display:block!important;font-size:28px;font-weight:800;letter-spacing:-.3px;text-align:center;padding:0 14px;text-shadow:0 1px 3px rgba(0,0,0,.25)}#tz .za.zadd{width:144px;background:rgba(255,255,255,.1)}#tz .za.zadd b{font-size:56px;font-weight:300}#tz .za.zcol2{flex-direction:column;gap:8px;font-size:20px}#tz .za.zcol2 svg{width:48px!important;height:48px!important;flex:none}#tz .za.zfill .zlg{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:inherit;filter:none}#tz .za .zlg{max-width:72%;max-height:52%;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}#tz .za .zlg.zsq{max-width:46%;max-height:62%;border-radius:14px}#tz .za.zlt img{width:auto!important;height:auto!important;max-width:78%;max-height:70%}#tz .za .ico{width:52px;height:52px;max-width:60%;object-fit:contain}
+#tz .za.zname b{display:block!important;font-size:28px;font-weight:800;letter-spacing:-.3px;text-align:center;padding:0 14px;text-shadow:0 1px 3px rgba(0,0,0,.25)}#tz .za.zadd{width:144px;background:rgba(255,255,255,.1)}#tz .za.zadd b{font-size:56px;font-weight:300}#tz .za.zcol2{flex-direction:column;gap:8px;font-size:20px}#tz .za.zcol2 svg{width:48px!important;height:48px!important;flex:none}#tz .za.zfill .zlg{max-width:84%;max-height:74%;filter:none;border-radius:0}#tz .za.zlogo{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}#tz .za .zlg{width:auto;height:auto;max-width:70%;max-height:48%;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}#tz .za .zlg.zsq{max-width:46%;max-height:62%;border-radius:14px}#tz .za.zlt img{width:auto!important;height:auto!important;max-width:78%;max-height:70%}#tz .za .ico{width:52px;height:52px;max-width:60%;object-fit:contain}
 #tz .za.zlt .ico{width:auto;height:auto;max-width:78%;max-height:70%}
 #tz .za.zlt b{display:none}
 #tz .on.zc,#tz .on.za{transform:scale(1.08);box-shadow:0 0 0 4px #fff,0 18px 40px rgba(0,0,0,.55);z-index:2}
@@ -87,12 +87,24 @@ function build(){const T=TZ.tab;let rows=[];
  else rows=dailyRows();
  TZ.rows=[{top:1}].concat(rows.filter(r=>r.items&&r.items.length));}
 // ---------- tekenen ----------
-const LOGOFILL=new Map();
-// kijkt of een logo een eigen (niet-doorzichtige) achtergrond heeft; zo ja, dan vult het de tegel
-window.tzLogo=function(im){try{const u=im.getAttribute("src");if(LOGOFILL.has(u)){if(LOGOFILL.get(u))im.parentNode.classList.add("zfill");return}const c=document.createElement("canvas");c.width=c.height=8;const x=c.getContext("2d");x.drawImage(im,0,0,8,8);const d=x.getImageData(0,0,8,8).data,P=[0,7,56,63];let op=0;P.forEach(p=>{if(d[p*4+3]>230)op++});const f=op>=3&&im.naturalWidth/Math.max(1,im.naturalHeight)>1.2;LOGOFILL.set(u,f);if(f)im.parentNode.classList.add("zfill");}catch(e){}};
+// Elke app-tegel krijgt dezelfde vorm: één egale kleurvlak met het logo even groot in het midden.
+// De tegelkleur komt uit het logo zelf (rand of hoofdkleur), zodat logo en tegel één geheel zijn — ook bij nieuwe apps.
+let LOGOFILL;try{LOGOFILL=new Map(JSON.parse(localStorage.getItem("tzLF2")||"[]"))}catch(e){LOGOFILL=new Map()}
+const tzHex=(r,g,b)=>"#"+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");
+const tzTile=c=>"linear-gradient(150deg,"+c+","+tzShade(c,.78)+")";
+function tzShade(h,k){const n=parseInt(h.slice(1),16);return tzHex((n>>16)*k,(n>>8&255)*k,(n&255)*k);}
+function tzApply(t,v){if(!t||!v)return;t.classList.toggle("zfill",!!v.f);if(v.bg)t.style.background=tzTile(v.bg);}
+window.tzLogo=function(im){const t=im.parentNode;try{const u=im.getAttribute("src");if(LOGOFILL.has(u))return tzApply(t,LOGOFILL.get(u));
+ const N=24,c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d");x.drawImage(im,0,0,N,N);const d=x.getImageData(0,0,N,N).data;
+ let eo=0,er=0,eg=0,eb=0,en=0;for(let i=0;i<N;i++)for(const [px,py] of [[i,0],[i,N-1],[0,i],[N-1,i]]){const p=(py*N+px)*4;en++;if(d[p+3]>230){eo++;er+=d[p];eg+=d[p+1];eb+=d[p+2];}}
+ const v={};if(eo/en>.8){v.f=1;v.bg=tzHex(er/eo,eg/eo,eb/eo);}
+ else if(t.dataset.nc){// nieuwe app zonder eigen kleur: neem de sterkste kleur uit het logo, donker gemaakt
+  let br=0,bg=0,bb=0,bw=0;for(let p=0;p<d.length;p+=4){if(d[p+3]<200)continue;const mx=Math.max(d[p],d[p+1],d[p+2]),mn=Math.min(d[p],d[p+1],d[p+2]),w=(mx-mn)+1;br+=d[p]*w;bg+=d[p+1]*w;bb+=d[p+2]*w;bw+=w;}
+  if(bw)v.bg=tzShade(tzHex(br/bw,bg/bw,bb/bw),.55);}
+ LOGOFILL.set(u,v);tzApply(t,v);clearTimeout(tzLogo.t);tzLogo.t=setTimeout(()=>{try{localStorage.setItem("tzLF2",JSON.stringify([...LOGOFILL].slice(-80)))}catch(e){}},2000);}catch(e){}};
 function card(x,ri,ii){const id=' data-r="'+ri+'" data-i="'+ii+'"';
  if(x.add)return'<div class="za zname zadd"'+id+'><b>＋</b></div>';
- if(x.ap){const a=x.ap;/* zoals Samsung: het logo groot in het midden. Logo's met een eigen vlak (zoals Nuvio, TiviMate) vullen de hele tegel, zodat er geen 'doosje in een doosje' ontstaat */if(a.icon){const f=LOGOFILL.get(a.icon);return'<div class="za zlogo'+(f?' zfill':'')+'"'+id+' style="background:'+appBg(a.c)+'"><img class="zlg'+(a.lo?' zsq':'')+'" src="'+E(a.icon)+'" alt="" onload="tzLogo(this)"></div>';}return'<div class="za zname"'+id+' style="background:'+appBg(a.c)+'"><b>'+E(a.n)+'</b></div>';}
+ if(x.ap){const a=x.ap;/* zoals Samsung: het logo groot in het midden. Logo's met een eigen vlak (zoals Nuvio, TiviMate) vullen de hele tegel, zodat er geen 'doosje in een doosje' ontstaat */if(a.icon){const v=LOGOFILL.get(a.icon)||{},nc=!a.c||!a.c.length;return'<div class="za zlogo'+(v.f?' zfill':'')+'"'+id+(nc?' data-nc="1"':'')+' style="background:'+(v.bg?tzTile(v.bg):nc?'linear-gradient(150deg,#3a3f4f,#23262f)':appBg(a.c))+'"><img class="zlg'+(a.lo?' zsq':'')+'" src="'+E(a.icon)+'" alt="" onload="tzLogo(this)"></div>';}return'<div class="za zname"'+id+' style="background:'+appBg(a.c)+'"><b>'+E(a.n)+'</b></div>';}
  if(x.d)return'<div class="zd"'+id+'><small>'+E(x.dk)+'</small><b>'+E(x.db)+'</b><span>'+E(x.ds)+'</span></div>';
  return'<div class="zc"'+id+' data-bg="'+E(x.img||"")+'">'+(x.bd?'<div class="zbd">'+E(x.bd)+'</div>':'')+'<div class="zlb">'+E(x.t)+'</div>'+(x.p?'<div class="zpb"><i style="width:'+x.p+'%"></i></div>':'')+'</div>';}
 function draw(){build();const top=$("tztop");top.innerHTML=TABS.map((t,n)=>'<div class="zb'+(n===TZ.tab?' sel':'')+'" data-r="0" data-i="'+n+'">'+t+'</div>').join("")+'<div class="zsp"></div><div class="zwx" id="tzwx"></div><div class="zclk" id="tzclk"></div><div class="zi" data-r="0" data-i="4">'+SVG.src+'</div><div class="zi" data-r="0" data-i="5" style="margin-left:14px">'+SVG.set+'</div>';
