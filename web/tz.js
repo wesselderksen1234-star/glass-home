@@ -7,12 +7,12 @@ const css=`
 body.tzon #main,body.tzon #rail,body.tzon #clock,body.tzon #np,body.tzon #fbg,body.tzon #tint,body.tzon #dots,body.tzon #dgdot,body.tzon #capl,body.tzon #caps,body.tzon #capa,body.tzon #capsh{display:none!important}
 body.tzon:not(.amb) #bgwrap{display:none!important}
 body.tzon{background:#0b0c10}
-#tz{position:absolute;inset:0;z-index:20;overflow:hidden;color:#fff;font-family:inherit;background:#0b0c10;contain:strict}
+#tz{position:absolute;inset:0;z-index:20;overflow:hidden;color:#fff;font-family:inherit;background:radial-gradient(120% 90% at 85% 0%,#25304d 0,rgba(37,48,77,0) 60%),radial-gradient(90% 80% at 0% 100%,#1d2338 0,rgba(29,35,56,0) 65%),linear-gradient(180deg,#121624,#0a0c13);contain:strict}
 body.amb #tz{opacity:0;pointer-events:none}
 #tz .zhero{position:absolute;left:0;top:0;width:1920px;height:720px;transition:opacity .4s}
 #tz .zh{position:absolute;inset:0;background:#15171f center/cover no-repeat;opacity:0;transition:opacity .6s}
 #tz .zh.on{opacity:1}
-#tz .zg{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,12,16,.92) 0,rgba(11,12,16,.55) 38%,rgba(11,12,16,0) 70%),linear-gradient(0deg,#0b0c10 0,rgba(11,12,16,0) 45%)}
+#tz .zg{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,17,28,.92) 0,rgba(14,17,28,.5) 40%,rgba(14,17,28,0) 72%),linear-gradient(0deg,rgba(13,16,26,1) 0,rgba(13,16,26,0) 48%)}
 #tz .zx{position:absolute;left:96px;top:170px;width:820px}
 #tz .zx small{display:block;font-size:22px;font-weight:600;opacity:.75;letter-spacing:.3px;margin-bottom:12px}
 #tz .zx b{display:block;font-size:58px;line-height:1.08;font-weight:800;letter-spacing:-.8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -40,7 +40,7 @@ body.amb #tz{opacity:0;pointer-events:none}
 #tz .zc .zpb{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.25)}
 #tz .zc .zpb i{display:block;height:100%;background:#fff}
 #tz .za{position:relative;flex:none;width:256px;height:144px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:24px;font-weight:800;transition:transform .18s cubic-bezier(.2,.8,.2,1);overflow:hidden}
-#tz .za.zcol2{flex-direction:column;gap:8px;font-size:20px}#tz .za.zcol2 svg{width:48px!important;height:48px!important;flex:none}#tz .za .zlg{max-width:72%;max-height:52%;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}#tz .za .zlg.zsq{max-width:46%;max-height:62%;border-radius:14px}#tz .za.zlt img{width:auto!important;height:auto!important;max-width:78%;max-height:70%}#tz .za .ico{width:52px;height:52px;max-width:60%;object-fit:contain}
+#tz .za.zname b{display:block!important;font-size:28px;font-weight:800;letter-spacing:-.3px;text-align:center;padding:0 14px;text-shadow:0 1px 3px rgba(0,0,0,.25)}#tz .za.zadd{width:144px;background:rgba(255,255,255,.1)}#tz .za.zadd b{font-size:56px;font-weight:300}#tz .za.zcol2{flex-direction:column;gap:8px;font-size:20px}#tz .za.zcol2 svg{width:48px!important;height:48px!important;flex:none}#tz .za .zlg{max-width:72%;max-height:52%;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}#tz .za .zlg.zsq{max-width:46%;max-height:62%;border-radius:14px}#tz .za.zlt img{width:auto!important;height:auto!important;max-width:78%;max-height:70%}#tz .za .ico{width:52px;height:52px;max-width:60%;object-fit:contain}
 #tz .za.zlt .ico{width:auto;height:auto;max-width:78%;max-height:70%}
 #tz .za.zlt b{display:none}
 #tz .on.zc,#tz .on.za{transform:scale(1.08);box-shadow:0 0 0 4px #fff,0 18px 40px rgba(0,0,0,.55);z-index:2}
@@ -61,7 +61,7 @@ const SVG={set:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const E=t=>esc(t||"");
 // ---------- inhoud per tabblad, gekoppeld aan de bestaande bronnen ----------
 function itemGo(it){return()=>{try{recItem(it)}catch(e){}if(it.yt&&it.v)return openYT(it.v);if(it.sp&&it.uri)return openSP(it.uri);if(it.a===1&&it.imdb)return openCont({imdb:it.imdb,type:it.type==="tv"?"series":"movie",se:it.type==="tv"?"1:1":""});return openTitle(it);}}
-function appsRow(){const l=orderIdx().map(i=>[APPS[i],i]).filter(([a])=>!a.removed&&!a.missing&&!(S.hidden||[]).includes(aid(a)));
+function appsRow(){const l=orderIdx().map(i=>[APPS[i],i]).filter(([a])=>!a.removed&&!a.missing&&!(S.hidden||[]).includes(aid(a))&&!/^(google )?play ?store$|^google play$/i.test(a.n||"")&&!/com\.android\.vending/.test(a.id||a.pkg||""));
  return{t:"Apps",k:"ap",items:l.map(([a,i])=>({ap:a,i,go:()=>open(i),h:a.n,hk:"App"})).concat([{add:1,go:()=>addApp(),h:"App toevoegen",hk:"Apps"}])};}
 function contRow(){const out=[];CONT.slice(0,6).forEach(c=>out.push({img:c.img,t:c.t,bd:"Stremio",go:()=>openCont(c),h:c.t,hk:"Verder kijken"}));
  APPS.forEach((a,ai)=>{if(ai===1||ai===2)return;let L=null;try{L=lastFor(ai)}catch(e){}if(L&&L.t)out.push({img:L.img,t:L.t,bd:a.n,p:L.p,go:()=>playLast(ai),h:L.t,hk:"Verder kijken · "+a.n});});
@@ -88,8 +88,8 @@ function build(){const T=TZ.tab;let rows=[];
  TZ.rows=[{top:1}].concat(rows.filter(r=>r.items&&r.items.length));}
 // ---------- tekenen ----------
 function card(x,ri,ii){const id=' data-r="'+ri+'" data-i="'+ii+'"';
- if(x.add)return'<div class="za"'+id+' style="background:linear-gradient(160deg,#30344a,#1c1f2b)"><b>＋ App</b></div>';
- if(x.ap){const a=x.ap;/* zoals Samsung: alleen het logo, groot en in het midden; zonder logo een icoon met de naam eronder */if(a.icon)return'<div class="za zlogo"'+id+' style="background:'+appBg(a.c)+'"><img class="zlg'+(a.lo?' zsq':'')+'" src="'+E(a.icon)+'" alt=""></div>';return'<div class="za zcol2"'+id+' style="background:'+appBg(a.c)+'">'+icon(a,"ico")+'<b>'+E(a.n)+'</b></div>';}
+ if(x.add)return'<div class="za zname zadd"'+id+'><b>＋</b></div>';
+ if(x.ap){const a=x.ap;/* strak: alleen de naam van de app op zijn eigen kleur, geen losse plaatjes */return'<div class="za zname"'+id+' style="background:'+appBg(a.c)+'"><b>'+E(a.n)+'</b></div>';}
  if(x.d)return'<div class="zd"'+id+'><small>'+E(x.dk)+'</small><b>'+E(x.db)+'</b><span>'+E(x.ds)+'</span></div>';
  return'<div class="zc"'+id+' data-bg="'+E(x.img||"")+'">'+(x.bd?'<div class="zbd">'+E(x.bd)+'</div>':'')+'<div class="zlb">'+E(x.t)+'</div>'+(x.p?'<div class="zpb"><i style="width:'+x.p+'%"></i></div>':'')+'</div>';}
 function draw(){build();const top=$("tztop");top.innerHTML=TABS.map((t,n)=>'<div class="zb'+(n===TZ.tab?' sel':'')+'" data-r="0" data-i="'+n+'">'+t+'</div>').join("")+'<div class="zsp"></div><div class="zwx" id="tzwx"></div><div class="zclk" id="tzclk"></div><div class="zi" data-r="0" data-i="4">'+SVG.src+'</div><div class="zi" data-r="0" data-i="5" style="margin-left:14px">'+SVG.set+'</div>';
@@ -108,7 +108,7 @@ function paint(fast){const R=TZ.r,row=TZ.els[R]||[];let I=TZ.i[R]||0;if(I>=row.l
  lazy();hero(fast);}
 let hTk=0,hCur="tzA";
 function hero(fast){clearTimeout(hTk);const x=TZ.r>0?(TZ.rows[TZ.r].items||[])[TZ.i[TZ.r]||0]:((TZ.rows[1]||{}).items||[])[0];
- const go=()=>{if(!x){return}$("tzk").textContent=x.hk||"";$("tzh").textContent=x.h||x.t||"";$("tzp").textContent=x.p0||"";let u=x.img;if(!u&&x.ap){const f=ITEMS.find(it=>it.a===x.i&&(it.big||it.img));if(f){u=f.big||f.img;$("tzp").textContent="Nu aanbevolen: "+f.t;}}if(!u){$("tzA").classList.remove("on");$("tzB").classList.remove("on");return;}const nx=$(hCur==="tzA"?"tzB":"tzA");const im=new Image();im.onload=()=>{nx.style.backgroundImage=cu(u);nx.classList.add("on");$(hCur).classList.remove("on");hCur=nx.id;};im.src=u;};
+ const go=()=>{if(!x){return}$("tzk").textContent=x.hk||"";$("tzh").textContent=x.h||x.t||"";$("tzp").textContent=x.p0||"";let u=x.img;if(!u){const f=(x.ap&&ITEMS.find(it=>it.a===x.i&&!it.yt&&(it.big||it.img)))||ITEMS.find(it=>!it.yt&&!it.sp&&it.big)||CONT.find(c=>c.img);if(f){u=f.big||f.img;if(!x.d)$("tzp").textContent="Aanbevolen: "+f.t;}}if(!u){$("tzA").classList.remove("on");$("tzB").classList.remove("on");return;}const nx=$(hCur==="tzA"?"tzB":"tzA");const im=new Image();im.onload=()=>{nx.style.backgroundImage=cu(u);nx.classList.add("on");$(hCur).classList.remove("on");hCur=nx.id;};im.src=u;};
  // pas wisselen als je even stilstaat: tijdens bladeren niets zwaars
  hTk=setTimeout(function w(){if(Date.now()-(window.ghLastKey||0)<350){hTk=setTimeout(w,200);return}go()},fast?0:380);}
 let cT=0;function clock(){clearTimeout(cT);const c=$("tzclk");if(!c)return;const d=new Date();c.textContent=d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
