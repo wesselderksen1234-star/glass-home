@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--GH_BUILD:3.9.7-->
+<!DOCTYPE html><!--GH_BUILD:3.9.8-->
 <html lang="nl" style="background:#05060a url(splash5.png) center/cover no-repeat"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover">
 <title>Glass Home</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -1670,7 +1670,7 @@ module.exports = QRRSBlock;
 
 };
 var Q=R("./index"),E=R("./QRErrorCorrectLevel");window.ghQR=function(t){var q=new Q(-1,E.M);q.addData(t);q.make();var n=q.getModuleCount(),p="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))p+="M"+(c+2)+" "+(r+2)+"h1v1h-1z";return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="'+p+'" fill="#000"/></svg>';};})();</script>
-<script type="text/plain" id="ghv">GH_BUILD:3.9.7</script>
+<script type="text/plain" id="ghv">GH_BUILD:3.9.8</script>
 <div id="intro"><div class="orb"></div><div class="ghw"><svg class="ghl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
 <defs>
 <linearGradient id="gl" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".96"/><stop offset=".55" stop-color="#e9ecf6" stop-opacity=".78"/><stop offset="1" stop-color="#c9cfe6" stop-opacity=".6"/></linearGradient>
@@ -2189,18 +2189,21 @@ function artBody(x){const out=[];try{const d=new DOMParser().parseFromString("<d
  d.body.querySelectorAll("p,h2,h3,li,img,blockquote").forEach(e=>{if(n>24)return;if(e.tagName==="IMG"){const u=e.getAttribute("src")||"";if(/^https:/.test(u)&&u!==x.img&&imgs<4){imgs++;out.push('<img class="aimg" loading="lazy" src="'+esc(u)+'">');}return;}
   if(e.closest("li")&&e.tagName!=="LI")return;const t=(e.textContent||"").replace(/\s+/g," ").trim();if(t.length<3)return;n++;out.push(e.tagName[0]==="H"?'<h3 class="ah">'+esc(t)+'</h3>':'<p class="pa">'+esc(t)+'</p>');});}catch(e){}
  return out.length>1?out.join(""):"";}
+const AVSTOP=new Set("voor nadat zondag maandag dinsdag woensdag donderdag vrijdag zaterdag tijdens wordt worden heeft hebben zijn naar over onder tegen door bij met maar want omdat deze dit die dat niet meer veel geen alle nieuws video vandaag gisteren morgen jaar week eerste tweede nieuwe grote twee drie welke waar wanneer hoe what with from that this have will after their about into over 2024 2025 2026 live".split(" "));
+function avWords(t){return new Set((t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(q=>q.length>3&&!AVSTOP.has(q)));}
+function avNames(t){const r=new Set();(t||"").split(/\s+/).forEach((w,i)=>{if(i&&/^[A-ZÀ-Ý][\wÀ-ÿ'-]{2,}/.test(w))avWords(w).forEach(q=>r.add(q));});return r;}
+function avRel(x,vt){const a=avWords(x.t),ad=avWords((x.desc||"").slice(0,240)),nm=avNames(x.t+" "+(x.desc||"").slice(0,240)),b=avWords(vt);let n=0,k=0,d=0;b.forEach(q=>{if(a.has(q)){n++;if(nm.has(q)||q.length>=7)k++;}else if(ad.has(q))d++;});return(n>=3||(n>=2&&k>=1)||(n>=1&&k>=1&&d>=2))?n*2+k+d:0;}
 function artVideo(x){let v="";try{const m=/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(x.html||"");if(m)v=m[1];}catch(e){}
- if(!v){const w=t=>new Set((t||"").toLowerCase().replace(/[^a-z0-9à-ÿ ]/g," ").split(/\s+/).filter(q=>q.length>3));const a=w(x.t+" "+(x.desc||"").slice(0,200));let best=0;
-  NW.concat(SP.filter(y=>y.k==="yt")).forEach(y=>{const b=w(y.t);let n=0;b.forEach(q=>{if(a.has(q))n++});if(n>best&&n>=2){best=n;v=y.v;window.artVT=y.t}});}
+ if(!v){let best=0;NW.concat(SP.filter(y=>y.k==="yt")).forEach(y=>{const n=avRel(x,y.t);if(n>best){best=n;v=y.v;window.artVT=y.t}});}
  return v;}
 function artVidCheck(){const b=$("fin").querySelector(".avid");if(!b||b.dataset.on)return;const f=$("fin").getBoundingClientRect(),r=b.getBoundingClientRect();if(r.top<f.bottom-120&&r.bottom>f.top+60){b.dataset.on=1;pvKey=b.dataset.v;startPreview(b.querySelector(".vth"),{yt:1,v:b.dataset.v,t:""});}}
 function openArt(x){if(!x)return;window.fullLink=x.link||"";window.fullArt=1;const body=artBody(x);window.artVT="";const av=artVideo(x);const ps=body?[]:paras(x.desc);fullOpen((x.img?'<img class="aim" src="'+esc(x.img)+'" onload="aimFit(this)">':'')+'<div class="meta"><span class="srcb" style="position:static;margin-right:12px">'+esc(x.src||"Nieuws")+'</span>'+esc(x.s||"")+'</div><h1>'+esc(x.t)+'</h1>'+(body||(ps.length?ps.map(q=>'<p class="pa">'+esc(q)+'</p>').join(""):'<p>Geen tekst beschikbaar.</p>'))+(av?'<h3 class="ah">Video bij dit artikel</h3><div class="avid" data-v="'+esc(av)+'"><div class="vth" style="background-image:url(\'https://i.ytimg.com/vi/'+esc(av)+'/hqdefault.jpg\')"></div>'+(window.artVT?'<small>'+esc(window.artVT)+'</small>':'')+'</div>':''));setTimeout(artVidCheck,600);if(!av)artVidSearch(x);artAuto();}
-async function artVidSearch(x){const ck="ghAV2_"+(x.t||"").slice(0,60);let v="",t="";try{const c=JSON.parse(localStorage.getItem(ck)||"null");if(c){v=c.v;t=c.t}}catch(e){}
+async function artVidSearch(x){const ck="ghAV3_"+(x.t||"").slice(0,60);let v="",t="";try{const c=JSON.parse(localStorage.getItem(ck)||"null");if(c){v=c.v;t=c.t}}catch(e){}
  if(!v){try{const after=new Date((x.ts||Date.now())-3*864e5).toISOString(),kw=(x.t||"").replace(/[^\wÀ-ÿ ]/g," ").split(/\s+/).filter(w=>w.length>3).slice(0,6).join(" ");
   const pick=async q=>{const d=await ytData("search?part=snippet&type=video&maxResults=8&relevanceLanguage=nl&regionCode=NL&order=relevance"+q);const ids=(d.items||[]).map(i=>i.id&&i.id.videoId).filter(Boolean);if(!ids.length)return null;
    const dd=await ytData("videos?part=snippet&id="+ids.join(","));const ok=y=>{const sn=y.snippet||{},l=(sn.defaultAudioLanguage||sn.defaultLanguage||"").toLowerCase();if(l)return /^(nl|en)/.test(l);const tt=" "+(sn.title||"").toLowerCase()+" ";return /\s(de|het|een|van|en|in|met|voor|the|and|of|to|with|is)\s/.test(tt)&&!/\s(le|la|les|des|du|el|los|der|die|und|il|che)\s/.test(tt);};
-   const L=(dd.items||[]),best=L.find(y=>/^nl/i.test((y.snippet||{}).defaultAudioLanguage||""))||L.find(ok);return best?{v:best.id,t:(best.snippet||{}).title||""}:null;};
-  let r=await pick("&publishedAfter="+encodeURIComponent(after)+"&q="+encodeURIComponent(x.t));if(!r)r=await pick("&q="+encodeURIComponent(kw+" nieuws"));
+   const L=(dd.items||[]).filter(y=>ok(y)&&avRel(x,((y.snippet||{}).title||"")+" "+((y.snippet||{}).description||"").slice(0,200))).sort((p,q)=>avRel(x,(q.snippet||{}).title||"")-avRel(x,(p.snippet||{}).title||"")),best=L.find(y=>/^nl/i.test((y.snippet||{}).defaultAudioLanguage||""))||L[0];return best?{v:best.id,t:(best.snippet||{}).title||""}:null;};
+  let r=await pick("&publishedAfter="+encodeURIComponent(after)+"&q="+encodeURIComponent(x.t));if(!r)r=await pick("&publishedAfter="+encodeURIComponent(after)+"&q="+encodeURIComponent(kw));
   if(r){v=r.v;t=r.t;try{localStorage.setItem(ck,JSON.stringify({v,t}))}catch(e){}}}catch(e){console.log("artVid",e)}}
  if(!v||mode!=="full"||!window.fullArt||$("fin").querySelector(".avid"))return;const h=$("fin").querySelector(".hint");const d2=document.createElement("div");
  d2.innerHTML='<h3 class="ah">Video bij dit artikel</h3><div class="avid" data-v="'+esc(v)+'"><div class="vth" style="background-image:url(\'https://i.ytimg.com/vi/'+esc(v)+'/hqdefault.jpg\')"></div>'+(t?'<small>'+esc(strip(t))+'</small>':'')+'</div>';
