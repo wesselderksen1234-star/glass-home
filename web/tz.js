@@ -108,7 +108,7 @@ function paint(fast){const R=TZ.r,row=TZ.els[R]||[];let I=TZ.i[R]||0;if(I>=row.l
  lazy();hero(fast);}
 let hTk=0,hCur="tzA";
 function hero(fast){clearTimeout(hTk);const x=TZ.r>0?(TZ.rows[TZ.r].items||[])[TZ.i[TZ.r]||0]:((TZ.rows[1]||{}).items||[])[0];
- const go=()=>{if(!x){return}$("tzk").textContent=x.hk||"";$("tzh").textContent=x.h||x.t||"";$("tzp").textContent=x.p0||"";const u=x.img;if(!u){$("tzA").classList.remove("on");$("tzB").classList.remove("on");return;}const nx=$(hCur==="tzA"?"tzB":"tzA");const im=new Image();im.onload=()=>{nx.style.backgroundImage=cu(u);nx.classList.add("on");$(hCur).classList.remove("on");hCur=nx.id;};im.src=u;};
+ const go=()=>{if(!x){return}$("tzk").textContent=x.hk||"";$("tzh").textContent=x.h||x.t||"";$("tzp").textContent=x.p0||"";let u=x.img;if(!u&&x.ap){const f=ITEMS.find(it=>it.a===x.i&&(it.big||it.img));if(f){u=f.big||f.img;$("tzp").textContent="Nu aanbevolen: "+f.t;}}if(!u){$("tzA").classList.remove("on");$("tzB").classList.remove("on");return;}const nx=$(hCur==="tzA"?"tzB":"tzA");const im=new Image();im.onload=()=>{nx.style.backgroundImage=cu(u);nx.classList.add("on");$(hCur).classList.remove("on");hCur=nx.id;};im.src=u;};
  // pas wisselen als je even stilstaat: tijdens bladeren niets zwaars
  hTk=setTimeout(function w(){if(Date.now()-(window.ghLastKey||0)<350){hTk=setTimeout(w,200);return}go()},fast?0:380);}
 let cT=0;function clock(){clearTimeout(cT);const c=$("tzclk");if(!c)return;const d=new Date();c.textContent=d.toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});
