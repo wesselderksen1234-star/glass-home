@@ -44,8 +44,8 @@ body.amb #tz{opacity:0;pointer-events:none}
 #tz .za.zlt .ico{width:auto;height:auto;max-width:78%;max-height:70%}
 #tz .za.zlt b{display:none}
 #tz .on.zc,#tz .on.za{transform:scale(1.08);box-shadow:0 0 0 4px #fff,0 18px 40px rgba(0,0,0,.55);z-index:2}
-#tz .zd{flex:none;width:384px;height:216px;border-radius:20px;padding:26px 28px;background:linear-gradient(160deg,#262a38,#171a23);transition:transform .18s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;justify-content:space-between}
-#tz .zd small{font-size:19px;opacity:.7;font-weight:600}#tz .zd b{font-size:44px;font-weight:800;line-height:1.05}#tz .zd span{font-size:20px;opacity:.85}
+#tz .zd{flex:none;width:384px;height:216px;border-radius:20px;padding:22px 24px;background:linear-gradient(160deg,#262a38,#171a23);transition:transform .18s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;justify-content:space-between}
+#tz .zd small{font-size:16px;opacity:.65;font-weight:600;letter-spacing:.2px}#tz .zd b{font-size:28px;font-weight:700;line-height:1.15;letter-spacing:-.2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#tz .zd span{font-size:17px;opacity:.8}
 #tz .zd.on{transform:scale(1.08);box-shadow:0 0 0 4px #fff,0 18px 40px rgba(0,0,0,.55);z-index:2}
 #tz .zgw{position:absolute;left:96px;top:52px;display:grid;grid-template-columns:repeat(6,256px);gap:30px 24px}
 #tz .zem{font-size:22px;opacity:.6;padding:30px 0}
