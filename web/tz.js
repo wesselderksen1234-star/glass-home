@@ -40,7 +40,7 @@ body.amb #tz{opacity:0;pointer-events:none}
 #tz .zc .zpb{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.25)}
 #tz .zc .zpb i{display:block;height:100%;background:#fff}
 #tz .za{position:relative;flex:none;width:256px;height:144px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:24px;font-weight:800;transition:transform .18s cubic-bezier(.2,.8,.2,1);overflow:hidden}
-#tz .za svg,#tz .za img{width:56px!important;height:56px!important;flex:none}#tz .za.zlt img{width:auto!important;height:auto!important;max-width:78%;max-height:70%}#tz .za .ico{width:52px;height:52px;max-width:60%;object-fit:contain}
+#tz .za.zcol2{flex-direction:column;gap:8px;font-size:20px}#tz .za.zcol2 svg{width:48px!important;height:48px!important;flex:none}#tz .za .zlg{max-width:72%;max-height:52%;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}#tz .za .zlg.zsq{max-width:46%;max-height:62%;border-radius:14px}#tz .za.zlt img{width:auto!important;height:auto!important;max-width:78%;max-height:70%}#tz .za .ico{width:52px;height:52px;max-width:60%;object-fit:contain}
 #tz .za.zlt .ico{width:auto;height:auto;max-width:78%;max-height:70%}
 #tz .za.zlt b{display:none}
 #tz .on.zc,#tz .on.za{transform:scale(1.08);box-shadow:0 0 0 4px #fff,0 18px 40px rgba(0,0,0,.55);z-index:2}
@@ -89,7 +89,7 @@ function build(){const T=TZ.tab;let rows=[];
 // ---------- tekenen ----------
 function card(x,ri,ii){const id=' data-r="'+ri+'" data-i="'+ii+'"';
  if(x.add)return'<div class="za"'+id+' style="background:linear-gradient(160deg,#30344a,#1c1f2b)"><b>＋ App</b></div>';
- if(x.ap){const a=x.ap;return'<div class="za'+(a.lt?' zlt':'')+'"'+id+' style="background:'+appBg(a.c)+'">'+icon(a,"ico")+'<b>'+E(a.n)+'</b></div>';}
+ if(x.ap){const a=x.ap;/* zoals Samsung: alleen het logo, groot en in het midden; zonder logo een icoon met de naam eronder */if(a.icon)return'<div class="za zlogo"'+id+' style="background:'+appBg(a.c)+'"><img class="zlg'+(a.lo?' zsq':'')+'" src="'+E(a.icon)+'" alt=""></div>';return'<div class="za zcol2"'+id+' style="background:'+appBg(a.c)+'">'+icon(a,"ico")+'<b>'+E(a.n)+'</b></div>';}
  if(x.d)return'<div class="zd"'+id+'><small>'+E(x.dk)+'</small><b>'+E(x.db)+'</b><span>'+E(x.ds)+'</span></div>';
  return'<div class="zc"'+id+' data-bg="'+E(x.img||"")+'">'+(x.bd?'<div class="zbd">'+E(x.bd)+'</div>':'')+'<div class="zlb">'+E(x.t)+'</div>'+(x.p?'<div class="zpb"><i style="width:'+x.p+'%"></i></div>':'')+'</div>';}
 function draw(){build();const top=$("tztop");top.innerHTML=TABS.map((t,n)=>'<div class="zb'+(n===TZ.tab?' sel':'')+'" data-r="0" data-i="'+n+'">'+t+'</div>').join("")+'<div class="zsp"></div><div class="zwx" id="tzwx"></div><div class="zclk" id="tzclk"></div><div class="zi" data-r="0" data-i="4">'+SVG.src+'</div><div class="zi" data-r="0" data-i="5" style="margin-left:14px">'+SVG.set+'</div>';

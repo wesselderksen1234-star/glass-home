@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--GH_BUILD:3.8.7-->
+<!DOCTYPE html><!--GH_BUILD:3.8.8-->
 <html lang="nl" style="background:#05060a url(splash5.png) center/cover no-repeat"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,viewport-fit=cover">
 <title>Glass Home</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -1657,7 +1657,7 @@ module.exports = QRRSBlock;
 
 };
 var Q=R("./index"),E=R("./QRErrorCorrectLevel");window.ghQR=function(t){var q=new Q(-1,E.M);q.addData(t);q.make();var n=q.getModuleCount(),p="";for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(q.isDark(r,c))p+="M"+(c+2)+" "+(r+2)+"h1v1h-1z";return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(n+4)+' '+(n+4)+'" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="'+p+'" fill="#000"/></svg>';};})();</script>
-<script type="text/plain" id="ghv">GH_BUILD:3.8.7</script>
+<script type="text/plain" id="ghv">GH_BUILD:3.8.8</script>
 <div id="intro"><div class="orb"></div><div class="ghw"><svg class="ghl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
 <defs>
 <linearGradient id="gl" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".96"/><stop offset=".55" stop-color="#e9ecf6" stop-opacity=".78"/><stop offset="1" stop-color="#c9cfe6" stop-opacity=".6"/></linearGradient>
@@ -2020,7 +2020,7 @@ let NW=[],SP=[];const NWS=()=>{const n=S.nw||(S.nw={src:["@NOS","@Nieuwsuur","@z
 async function ytData(u){const tok=await ytToken().catch(()=>""),yk=key("youtube");if(!tok&&!yk)throw 0;return j("https://www.googleapis.com/youtube/v3/"+u+(tok?"":"&key="+yk),tok?{headers:{Authorization:"Bearer "+tok}}:{});}
 async function ytUploads(h){S.chU=S.chU||{};if(S.chU[h])return S.chU[h];const d=await ytData("channels?part=contentDetails&forHandle="+encodeURIComponent(h));const u=d.items&&d.items[0]&&d.items[0].contentDetails.relatedPlaylists.uploads;S.chU[h]=u||"-";save();return S.chU[h];}
 async function ytLatest(h,n){const u=await ytUploads(h);if(!u||u==="-")return[];const d=await ytData("playlistItems?part=snippet&maxResults="+(n||8)+"&playlistId="+u);
- return(d.items||[]).map(x=>{const sn=x.snippet||{},th=sn.thumbnails||{};return{t:sn.title,c:sn.channelTitle,v:(sn.resourceId||{}).videoId,ts:Date.parse(sn.publishedAt)||0,img:(th.high||th.medium||th.default||{}).url||""}}).filter(x=>x.v&&!/private video|deleted video/i.test(x.t));}
+ return(d.items||[]).map(x=>{const sn=x.snippet||{},th=sn.thumbnails||{};return{t:sn.title,c:sn.channelTitle,v:(sn.resourceId||{}).videoId,ts:Date.parse(sn.publishedAt)||0,img:(th.standard||th.maxres||th.high||th.medium||th.default||{}).url||""}}).filter(x=>x.v&&!/private video|deleted video/i.test(x.t));}
 async function loadNews(force){const c=!force&&cget("ghNW7",6e5);if(c){NW=c;return}const st=NWS(),tops=NEWSTOP.filter(t=>st.top.includes(t[0])),now=Date.now();let all=[];
  let nerr="";for(const h of st.src){try{all=all.concat(await ytLatest(h,10))}catch(e){nerr=e===0?"geen YouTube-toegang":String(e&&e.message||e);if(e===0)break}}
  if(!all.length){try{const r=JSON.parse(localStorage.getItem("ghNW7")||"null");if(r&&r.l&&r.l.length){NW=r.l;dgLog("fout","Nieuwsvideo's niet ververst ("+(nerr||"niets gevonden")+"), vorige lijst getoond");return}}catch(e){}}
@@ -2283,7 +2283,7 @@ function drawShelf(ai){if(ai===shelfApp||isNaN(ai))return;shelfApp=ai;if(PVW&&PV
  const lkc=lk?'<div class="empty glass f lk" data-go="'+lk[1]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>'+lk[0]+'</span><b>Koppelen ›</b></div>':"";
  if(ai===0){const L=lastFor(0),g=L&&L.go;if(g&&g.k==="yt"&&g.v)list=list.filter(x=>x[0].v!==g.v);}
  const tok=window.shTok=(window.shTok||0)+1,rest=list.length>4?list.slice(4):[];if(rest.length)list=list.slice(0,4);
- row.innerHTML=res+lkc+(list.length?list.map(x=>card(x[0],x[1])).join(""):(()=>{const lnk=ai===0?S.ytRefresh:ai===1?S.stAuth:ai===3?(S.spRefresh||key("spotifyRefresh")):ai>3?key("tmdb"):0;const e=lnk?["Nog geen aanraders voor "+a.n+" · even geduld","Apps beheren"]:(EMPTY[ai]||(a.x?["Nog geen aanraders voor "+a.n,"Apps beheren"]:EMPTYX));return '<div class="empty glass f" data-go="'+e[1]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>'+e[0]+'</span><b>'+(lnk?'Gekoppeld ✓':'Instellen ›')+'</b></div>'})());
+ row.innerHTML=res+lkc+(list.length?list.map(x=>card(x[0],x[1])).join(""):(()=>{const lnk=ai===0?(S.ytRefresh&&!S.ytBad):ai===1?S.stAuth:ai===3?(S.spRefresh||key("spotifyRefresh")):ai>3?key("tmdb"):0;const e=lnk?["Nog geen aanraders voor "+a.n+" · even geduld","Apps beheren"]:ai===0&&S.ytBad?["YouTube-koppeling verlopen · opnieuw koppelen",EMPTY[0][1]]:(EMPTY[ai]||(a.x?["Nog geen aanraders voor "+a.n,"Apps beheren"]:EMPTYX));return '<div class="empty glass f" data-go="'+e[1]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span>'+e[0]+'</span><b>'+(lnk?'Gekoppeld ✓':'Instellen ›')+'</b></div>'})());
  if(!row.classList.contains("in"))row.classList.add("in");build();preShelf();
  if(rest.length){const add=()=>{if(window.shTok!==tok)return;if(Date.now()-(window.ghLastKey||0)<450){setTimeout(add,250);return}row.insertAdjacentHTML("beforeend",rest.map(x=>card(x[0],x[1])).join(""));build();};window.requestIdleCallback?requestIdleCallback(add,{timeout:900}):setTimeout(add,300);}}
 
@@ -2371,18 +2371,18 @@ async function loadSpotify(){const c=cget("ghSPF",216e5);if(Array.isArray(c)&&c.
 let ytTokenP;async function ytToken(){return ytTokenP||(ytTokenP=_ytToken().finally(()=>{ytTokenP=null}));}
 async function _ytToken(){const cid=key("ytClientId");if(!cid||!S.ytRefresh)return"";
  if(S.ytTok&&S.ytExp>Date.now()+6e4)return S.ytTok;
- const r=await form("https://oauth2.googleapis.com/token",{client_id:cid,client_secret:key("ytClientSecret"),refresh_token:S.ytRefresh,grant_type:"refresh_token"});
- S.ytTok=r.access_token;S.ytExp=Date.now()+r.expires_in*1000;save();return S.ytTok;}
+ let r;try{r=await form("https://oauth2.googleapis.com/token",{client_id:cid,client_secret:key("ytClientSecret"),refresh_token:S.ytRefresh,grant_type:"refresh_token"});}catch(e){if(/invalid_grant|HTTP 400/.test(String(e&&e.message||e))&&!S.ytBad){S.ytBad=1;save();dgLog("fout","YouTube-koppeling is verlopen: koppel YouTube opnieuw (Instellingen → Accounts)");try{drawShelf(shelfApp)}catch(x){}}throw e}
+ if(S.ytBad){S.ytBad=0;save();}S.ytTok=r.access_token;S.ytExp=Date.now()+r.expires_in*1000;save();return S.ytTok;}
 let ytPoll;
 async function ytLink(){const cid=key("ytClientId"),m=$("msg");if(!cid)return phoneLink({m:"key",h:"google",f:"ytClientId|Google Client ID;ytClientSecret|Google Client Secret"},"<b>YouTube koppelen</b><br>Eerst maak je eenmalig een gratis sleutel bij Google.<br>1. Pak je telefoon en open de camera.<br>2. Richt hem op de code hiernaast en tik op de link.<br>3. Volg de stappen op je telefoon.",()=>ytLink());
  try{const d=await form("https://oauth2.googleapis.com/device/code",{client_id:cid,scope:"https://www.googleapis.com/auth/youtube.readonly"});
   m.innerHTML=codeHtml("YouTube koppelen",d.verification_url,d.user_code);
   clearInterval(ytPoll);const yEnd=Date.now()+(d.expires_in||900)*1000;ytPoll=setInterval(async()=>{if(Date.now()>yEnd){clearInterval(ytPoll);m.textContent="De code is verlopen. Probeer het opnieuw.";return}try{const r=await form("https://oauth2.googleapis.com/token",{client_id:cid,client_secret:key("ytClientSecret"),device_code:d.device_code,grant_type:"urn:ietf:params:oauth:grant-type:device_code"});
-   if(r.refresh_token){clearInterval(ytPoll);S.ytRefresh=r.refresh_token;S.ytTok=r.access_token;S.ytExp=Date.now()+r.expires_in*1000;save();m.textContent="YouTube gekoppeld ✓";try{localStorage.removeItem("ghYT10")}catch(e){}drawOpts();loadAll();}}catch(e){}},(d.interval||5)*1000);
+   if(r.refresh_token){clearInterval(ytPoll);S.ytBad=0;S.ytRefresh=r.refresh_token;S.ytTok=r.access_token;S.ytExp=Date.now()+r.expires_in*1000;save();m.textContent="YouTube gekoppeld ✓";try{localStorage.removeItem("ghYT10")}catch(e){}drawOpts();loadAll();}}catch(e){}},(d.interval||5)*1000);
  }catch(e){m.textContent="Koppelen is niet gelukt. Kijk of je Google-sleutel (Client-ID en Clientgeheim) goed is.";}}
 const fmt=n=>n>=1e6?nl((n/1e6).toFixed(1))+" mln":n>=1e3?Math.round(n/1e3)+"k":String(n);
 async function loadYT(){const c=cget("ghYT10",108e5);if(c)return c;
- const tok=await ytToken().catch(()=>""),yk=key("youtube");if(!tok&&!yk)return[];
+ const tok=await ytToken().catch(()=>""),yk=key("youtube");if(!tok&&!yk){try{const o=JSON.parse(localStorage.getItem("ghYT10")||"null");if(o&&o.l&&o.l.length)return o.l}catch(e){}return[];}
  const api=u=>j("https://www.googleapis.com/youtube/v3/"+u+(tok?"":"&key="+yk),tok?{headers:{Authorization:"Bearer "+tok}}:{});
  const why={},cats={};let ids=[];
  if(tok){try{const subs=(await api("subscriptions?part=snippet&mine=true&maxResults=50&order=relevance")).items.map(s=>s.snippet.resourceId.channelId);
@@ -2994,7 +2994,7 @@ body.amb #tz{opacity:0;pointer-events:none}
 #tz .zc .zpb{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.25)}
 #tz .zc .zpb i{display:block;height:100%;background:#fff}
 #tz .za{position:relative;flex:none;width:256px;height:144px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:24px;font-weight:800;transition:transform .18s cubic-bezier(.2,.8,.2,1);overflow:hidden}
-#tz .za svg,#tz .za img{width:56px!important;height:56px!important;flex:none}#tz .za.zlt img{width:auto!important;height:auto!important;max-width:78%;max-height:70%}#tz .za .ico{width:52px;height:52px;max-width:60%;object-fit:contain}
+#tz .za.zcol2{flex-direction:column;gap:8px;font-size:20px}#tz .za.zcol2 svg{width:48px!important;height:48px!important;flex:none}#tz .za .zlg{max-width:72%;max-height:52%;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}#tz .za .zlg.zsq{max-width:46%;max-height:62%;border-radius:14px}#tz .za.zlt img{width:auto!important;height:auto!important;max-width:78%;max-height:70%}#tz .za .ico{width:52px;height:52px;max-width:60%;object-fit:contain}
 #tz .za.zlt .ico{width:auto;height:auto;max-width:78%;max-height:70%}
 #tz .za.zlt b{display:none}
 #tz .on.zc,#tz .on.za{transform:scale(1.08);box-shadow:0 0 0 4px #fff,0 18px 40px rgba(0,0,0,.55);z-index:2}
@@ -3043,7 +3043,7 @@ function build(){const T=TZ.tab;let rows=[];
 // ---------- tekenen ----------
 function card(x,ri,ii){const id=' data-r="'+ri+'" data-i="'+ii+'"';
  if(x.add)return'<div class="za"'+id+' style="background:linear-gradient(160deg,#30344a,#1c1f2b)"><b>＋ App</b></div>';
- if(x.ap){const a=x.ap;return'<div class="za'+(a.lt?' zlt':'')+'"'+id+' style="background:'+appBg(a.c)+'">'+icon(a,"ico")+'<b>'+E(a.n)+'</b></div>';}
+ if(x.ap){const a=x.ap;/* zoals Samsung: alleen het logo, groot en in het midden; zonder logo een icoon met de naam eronder */if(a.icon)return'<div class="za zlogo"'+id+' style="background:'+appBg(a.c)+'"><img class="zlg'+(a.lo?' zsq':'')+'" src="'+E(a.icon)+'" alt=""></div>';return'<div class="za zcol2"'+id+' style="background:'+appBg(a.c)+'">'+icon(a,"ico")+'<b>'+E(a.n)+'</b></div>';}
  if(x.d)return'<div class="zd"'+id+'><small>'+E(x.dk)+'</small><b>'+E(x.db)+'</b><span>'+E(x.ds)+'</span></div>';
  return'<div class="zc"'+id+' data-bg="'+E(x.img||"")+'">'+(x.bd?'<div class="zbd">'+E(x.bd)+'</div>':'')+'<div class="zlb">'+E(x.t)+'</div>'+(x.p?'<div class="zpb"><i style="width:'+x.p+'%"></i></div>':'')+'</div>';}
 function draw(){build();const top=$("tztop");top.innerHTML=TABS.map((t,n)=>'<div class="zb'+(n===TZ.tab?' sel':'')+'" data-r="0" data-i="'+n+'">'+t+'</div>').join("")+'<div class="zsp"></div><div class="zwx" id="tzwx"></div><div class="zclk" id="tzclk"></div><div class="zi" data-r="0" data-i="4">'+SVG.src+'</div><div class="zi" data-r="0" data-i="5" style="margin-left:14px">'+SVG.set+'</div>';
