@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dienstcoach</title>
+<meta name="claude:search" content="Rooster per periode plannen met vrije weekenden. Een donkere, mobielvriendelijke roosterplanner en gezondheidscoach voor onregelmatige diensten (vroeg, laat, nacht, vrij). Je wijst per dag een dienst toe, ziet je uren tegenover een 38-urig contract, krijgt waarschuwingen voor korte rust en achteruit roteren, en per dag een overzichtelijk tijdschema voor slaap, eten, cafeïne en training met uitklapbare onderbouwing. Een AI-coach haalt diensten uit Google Agenda, leest workouts uit Hevy en maakt een trainingsplan dat past bij je diensten en herstel.">
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>if(window.tailwind)tailwind.config={theme:{extend:{colors:{bg:'#0a0e15',card:'#121823',line:'#222b3a',mut:'#8a96a8'},fontFamily:{sans:['Inter','system-ui','sans-serif']}}}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#070a12;color:#e6ebf2;font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 520px at 0% -5%,#1d2b5c 0%,transparent 60%),radial-gradient(700px 480px at 105% 35%,#33195a 0%,transparent 58%),radial-gradient(760px 520px at 25% 108%,#0d3b4a 0%,transparent 60%),#070a12}
+.card,.bg-card{background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.08)!important;-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%)}
+.bg-bg{background:rgba(0,0,0,.25)!important}.border-line{border-color:rgba(255,255,255,.08)!important}
+.glass{background:rgba(12,16,26,.65);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.08)}
+.ib{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;color:#cbd5e1}.ib:hover{background:rgba(255,255,255,.06)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.card{background:#121823;border:1px solid #222b3a;border-radius:20px;padding:18px}
+.tab2{color:#8a96a8;min-height:58px}.tab2[aria-current=true]{color:#fff}.tab2[aria-current=true] svg{color:#60a5fa}
+.bdg{display:inline-grid;place-items:center;border-radius:10px;font-weight:800;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c);border:1.5px solid color-mix(in srgb,var(--c) 60%,transparent);flex:none}
+.bdg.open{border-style:dashed}
+[hidden]{display:none!important}
+.btn{min-height:44px;padding:0 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-weight:600;font-size:14px;cursor:pointer}
+.btn:hover{background:rgba(255,255,255,.11)}
+.btn.pri{background:#e6ebf2;color:#0a0e15;border-color:#e6ebf2}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #93c5fd;outline-offset:2px}
+body input,body textarea{background:#0a0e15;border:1px solid #2a3547;border-radius:10px;padding:8px 10px;font-size:16px;width:100%;color:inherit}
+.iss{background:#2a1416;border:1px solid #5b2328;color:#fecaca;border-radius:12px;padding:10px 12px;font-size:14px}
+.ok{color:#86efac;font-size:14px;margin-top:12px}
+.ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),#222b3a 0);flex:none}
+.ring span{width:50px;height:50px;border-radius:50%;background:#121823;display:grid;place-items:center;font-weight:800}
+.strip{overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+.strip>*{scroll-snap-align:center;flex:none;width:54px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tl li{position:relative;padding:0 0 14px 22px}
+.tl li::before{content:"";position:absolute;left:5px;top:22px;bottom:0;width:2px;background:#222b3a}
+.tl li:last-child::before{display:none}
+.tl li i{position:absolute;left:0;top:7px;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.chip{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+details>summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<header class="sticky top-0 z-20 glass" style="border-width:0 0 1px">
+  <div class="max-w-3xl mx-auto pl-4 pr-20 h-14 flex items-center justify-between gap-3">
+    <h1 class="text-xl font-extrabold tracking-tight">Dienstcoach</h1>
+    <span id="hdr" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-card border border-line tabular-nums text-slate-300"></span>
+  </div>
+</header>
+<nav class="fixed z-20 inset-x-3 max-w-xl mx-auto glass rounded-3xl" style="bottom:calc(10px + env(safe-area-inset-bottom))" aria-label="Onderdelen"><div class="grid grid-cols-5 px-1"><button class="tab2 flex flex-col items-center gap-1 pt-2 pb-1.5 text-[11px] font-semibold" data-act="tab" data-tab="rooster"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Rooster</button><button class="tab2 flex flex-col items-center gap-1 pt-2 pb-1.5 text-[11px] font-semibold" data-act="tab" data-tab="advies"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Advies</button><button class="tab2 flex flex-col items-center gap-1 pt-2 pb-1.5 text-[11px] font-semibold" data-act="tab" data-tab="plan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Planner</button><button class="tab2 flex flex-col items-center gap-1 pt-2 pb-1.5 text-[11px] font-semibold" data-act="tab" data-tab="train"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Training</button><button class="tab2 flex flex-col items-center gap-1 pt-2 pb-1.5 text-[11px] font-semibold" data-act="tab" data-tab="coach"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Coach</button></div></nav>
+<main id="app" class="max-w-3xl mx-auto px-4 py-4 pb-32"></main>
+<div id="sheet" class="fixed inset-0 z-30 bg-black/60 flex items-end" data-act="close" hidden></div>
+<div id="toast" class="fixed z-40 left-1/2 -translate-x-1/2 bottom-24 bg-white text-black font-semibold text-sm px-4 py-2 rounded-xl" hidden></div>
+
+<script>
+{
+const SH={V:{n:'Vroeg',a:'vroege ',c:'#f59e0b',o:0},L:{n:'Laat',a:'late ',c:'#3b82f6',o:1},N:{n:'Nacht',a:'nacht',c:'#a78bfa',o:2},X:{n:'Vrij',a:'',c:'#22c55e'},'?':{n:'Open',a:'',c:'#94a3b8'}};
+const CAT={slaap:['Slaap','#818cf8'],eten:['Voeding','#fb923c'],sport:['Sport','#34d399'],licht:['Daglicht','#facc15'],cafeine:['Cafeïne','#d4a373'],dienst:['Dienst','#e6ebf2']};
+const DEF_T={V:['07:00','15:30'],L:['14:30','23:00'],N:['22:30','07:00']};
+const DN=['ma','di','wo','do','vr','za','zo'],DL=['maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag','zondag'];
+const MN=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'],ML=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
+const pad=n=>String(n).padStart(2,'0');
+const K=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const P=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const addK=(k,n)=>K(add(P(k),n));
+const mon=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+const days=(k,n)=>Array.from({length:n},(_,i)=>addK(k,i));
+const wd=k=>(P(k).getDay()+6)%7;
+const dl=k=>DN[wd(k)]+' '+P(k).getDate()+' '+MN[P(k).getMonth()];
+const dlong=k=>DL[wd(k)]+' '+P(k).getDate()+' '+ML[P(k).getMonth()];
+const toMin=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const fm=m=>{m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+const num=x=>String(Math.round(x*10)/10).replace('.',',');
+const fmtH=h=>num(Math.round(h*2)/2)+' u';
+const today=K(new Date());
+const isW=c=>c==='V'||c==='L'||c==='N';
+const $=id=>document.getElementById(id);
+
+function sample(){const now=new Date();let m=mon(now);if(now.getDay()===0||now.getDay()===6)m=add(m,7);
+  const sched={};[...'VVLXXNNNXX??LV'].forEach((c,i)=>sched[K(add(m,i))]=c);
+  return{sched,t:JSON.parse(JSON.stringify(DEF_T)),contract:38,pause:30,view:'week',anchor:K(m),sel:K(m),tab:'rooster'}}
+function load(){try{const s=JSON.parse(localStorage.getItem('dienstcoach-v1'));if(s&&s.sched&&s.t)return s}catch(e){}return sample()}
+function save(){S.savedAt=Date.now();try{localStorage.setItem('dienstcoach-v1',JSON.stringify(S))}catch(e){}if(typeof cloudSave==='function')cloudSave()}
+let S=load(),setOpen=false,resetArmed=false,trainSub='week';
+if(!S.train)S.train={schema:'',notes:[],hevy:null,plan:null};
+if(!S.train.acts)S.train.acts=[];
+if(!S.cal)S.cal={auto:true,at:0,msg:'',kw:'dienst, vroeg, laat, nacht, spoed, noodhulp, i&s, piket'};
+if(S.cal.kw===undefined)S.cal.kw='dienst, vroeg, laat, nacht, spoed, noodhulp, i&s, piket';
+if(!S.train.body)S.train.body={age:'',height:'',weight:'',exp:'',goal:'Fitter en gespierder worden, passend bij mijn rooster en leven',watch:[]};
+const SPORTS=['Boulderen','MMA / Jiujitsu','Hardlopen','Fietsen','Zwemmen','Wandelen','Anders'],INT=['licht','matig','zwaar'];
+let AF={sport:'Boulderen',other:'',date:today,min:90,int:'matig',note:''};
+const actsOn=k=>S.train.acts.filter(a=>a.d===k);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const g=(k,sch=S.sched)=>sch[k]||'?';
+const TK=(k,c)=>(S.ct&&S.ct[k]&&isW(c))?S.ct[k]:S.t[c];
+const durT=t=>{let d=toMin(t[1])-toMin(t[0]);return d<=0?d+1440:d};
+const dur=c=>durT(S.t[c]);
+const hrsK=(k,sch=S.sched)=>{const c=g(k,sch);return isW(c)?Math.max(0,durT(TK(k,c))-S.pause)/60:0};
+const timesK=k=>{const c=g(k);return isW(c)?TK(k,c)[0]+'–'+TK(k,c)[1]:times(c)};
+const hrs=c=>isW(c)?Math.max(0,dur(c)-S.pause)/60:0;
+const dayIdx=k=>{const[y,m,d]=k.split('-').map(Number);return Math.round(Date.UTC(y,m-1,d)/864e5)};
+const st=(k,c)=>dayIdx(k)*1440+toMin(TK(k,c)[0]);
+const en=(k,c)=>st(k,c)+durT(TK(k,c));
+const weekH=(mk,sch=S.sched)=>days(mk,7).reduce((a,k)=>a+hrsK(k,sch),0);
+const times=c=>isW(c)?S.t[c][0]+'–'+S.t[c][1]:c==='X'?'':'Nog in te vullen';
+const badge=(c,big)=>`<span class="bdg ${c==='?'?'open':''} ${big?'w-11 h-11 text-lg':'w-8 h-8 text-sm'}" style="--c:${SH[c].c}">${c}</span>`;
+
+/* ---------- regels ---------- */
+const nightTarget=()=>S.prefs&&S.prefs.nights!=null?S.prefs.nights:4;
+const maxRow=()=>S.prefs&&S.prefs.maxRow?S.prefs.maxRow:5;
+function analyze(sch,from,to){
+  const out=[],G=k=>g(k,sch),push=(k,w,m)=>{if(k>=from&&k<=to)out.push({k,w,m})};
+  for(let k=addK(from,-8);k<=to;k=addK(k,1)){
+    const c=G(k);if(!isW(c))continue;
+    for(let b=1;b<=2;b++){const pk=addK(k,-b),p=G(pk);if(!isW(p))continue;
+      const r=(st(k,c)-en(pk,p))/60;
+      if(r<11)push(k,15,`Maar ${fmtH(r)} rust na je ${SH[p].a}dienst; minimaal 11 u.`);
+      if(b===1&&SH[c].o<SH[p].o)push(k,10,`Achteruit roteren (${p} → ${c}). Gezonder is V → L → N → vrij.`);
+      break}
+    if(c==='N'&&G(addK(k,-1))!=='N'){let len=0,x=k;while(G(x)==='N'&&len<15){len++;x=addK(x,1)}
+      const last=addK(k,len-1);
+      if(len>5)push(last,15,`${len} nachten op rij; maximaal 5 aanbevolen.`);
+      if(len===1)push(k,4,'Losse nachtdienst: lastig herstel. Liever 2–3 nachten achter elkaar.');
+      if(len>=3)for(let b=1;b<=3;b++){const nk=addK(last,b),nc=G(nk);if(isW(nc)){const r=(st(nk,nc)-en(last,'N'))/60;if(r<46)push(nk,10,`Na ${len} nachten maar ${fmtH(r)} rust; minimaal 46 u aanbevolen.`);break}}
+    }
+    let cnt=0,x=k;while(isW(G(x))&&cnt<12){cnt++;x=addK(x,-1)}
+    const mx=maxRow();if(cnt>mx)push(k,cnt===mx+1?25:12,`${cnt}e werkdag op rij; maximaal ${mx} gewenst.`);
+  }
+  return out}
+function score(mk,sch=S.sched){
+  let s=100;const ds=days(mk,7);
+  s-=ds.filter(k=>g(k,sch)==='N').length*4;
+  s-=analyze(sch,mk,addK(mk,6)).reduce((a,i)=>a+i.w,0);
+  const h=weekH(mk,sch);if(h>S.contract)s-=(h-S.contract)*2;
+  const free=ds.filter(k=>g(k,sch)==='X').length;if(free<2)s-=(2-free)*8;
+  return Math.max(0,Math.min(100,Math.round(s)))}
+
+/* ---------- periodes: 13 per jaar ---------- */
+const w1=y=>mon(new Date(y,0,4));
+function periodOf(k){const d=P(k);let y=d.getFullYear();if(d<w1(y))y--;else if(d>=w1(y+1))y++;const s0=w1(y),wk=Math.floor((dayIdx(k)-dayIdx(K(s0)))/7),p=Math.min(13,Math.floor(wk/4)+1),st=add(s0,(p-1)*28),en=p===13?add(w1(y+1),-1):add(st,27);
+  return{y,p,key:y+'-P'+pad(p),start:K(st),end:K(en),weeks:Math.round((dayIdx(K(en))-dayIdx(K(st))+1)/7)}}
+const pTarget=per=>{const t=S.ptarget&&S.ptarget[per.key];return t>0?+t:S.contract*per.weeks};
+const pHours=per=>days(per.start,per.weeks*7).reduce((a,k)=>a+hrsK(k),0);
+const weekTarget=mk=>{const per=periodOf(mk);return pTarget(per)/per.weeks};
+/* eigen afspraken: dienst die botst met een afspraak krijgt strafpunten (hard berekend) */
+function evPen(k,c){const ev=(S.pev&&S.pev[k])||[];if(!ev.length||!isW(c))return 0;let p=0;
+  const [s0,e0]=TK(k,c).map(toMin),ws=s0-60,we=(e0<=s0?e0+1440:e0)+60;
+  for(const x of ev){if(!x.a){p+=16;continue}const a=toMin(x.a),b=toMin(x.b);if(a<we&&b>ws)p+=22}
+  if(c==='N'){const nx=(S.pev&&S.pev[addK(k,1)])||[];for(const x of nx)if(x.a&&toMin(x.a)<15*60)p+=8}
+  return p}
+const evCount=per=>days(per.start,per.weeks*7).reduce((a,k)=>a+((S.pev&&S.pev[k])||[]).length,0);
+function combos(arr,n){if(n<=0)return[[]];if(arr.length<n)return[];const[h,...t]=arr;return combos(t,n-1).map(c=>[h,...c]).concat(combos(t,n))}
+const freeWeekends=(per,sch=S.sched)=>{let n=0;for(let i=0;i<per.weeks;i++){const sa=addK(per.start,i*7+5),su=addK(sa,1),fr=addK(sa,-1);if(g(sa,sch)==='X'&&g(su,sch)==='X'&&g(fr,sch)!=='N')n++}return n};
+function periodFill(per){const all=days(per.start,per.weeks*7),ks=all.filter(k=>k>=today&&g(k)==='?');if(!ks.length)return 0;
+  const tg=pTarget(per),want=Math.min((S.prefs&&S.prefs.weekends!=null)?S.prefs.weekends:2,per.weeks),pats=['VVLNNXXX','VLLNNXXX','VVLLNXXX','VVLLNNXXX','VVLLXX','VVLLXXX','VVVLLXX','VLLNNXX','VVLNNXX','LLNNXXX','VLNXX','VVLLNXX'];
+  const wk=[];for(let i=0;i<per.weeks;i++){const sa=addK(per.start,i*7+5),su=addK(sa,1);if([sa,su].every(k=>(g(k)==='?'&&k>=today)||g(k)==='X'))wk.push([sa,su])}
+  let cs=combos(wk,Math.min(want,wk.length));if(!cs.length)cs=[[]];let bs=null,bv=1e9;
+  const evalS=sch=>{let v=analyze(sch,addK(per.start,-3),addK(per.end,7)).reduce((a,i)=>a+i.w,0)+ks.reduce((a,k)=>a+evPen(k,sch[k]),0);const h=all.reduce((a,k)=>a+hrsK(k,sch),0);
+    const nN=all.filter(k=>g(k,sch)==='N').length;
+    return v+Math.abs(h-tg)*1.5+(h>tg+4?(h-tg)*3:0)+Math.max(0,want-freeWeekends(per,sch))*15+Math.abs(nN-nightTarget())*9};
+  for(const c of cs){const forced=new Set(c.flat());for(const pt of pats)for(let o=0;o<pt.length;o++){const sch={...S.sched};
+    ks.forEach(k=>{sch[k]=forced.has(k)?'X':pt[(dayIdx(k)-dayIdx(per.start)+o)%pt.length]});
+    for(const[sa]of c){const fr=addK(sa,-1);if(ks.includes(fr)&&sch[fr]==='N')sch[fr]='X'}
+    const v=evalS(sch);if(v<bv){bv=v;bs=sch}}}
+  // verfijnen: per dag proberen of een andere dienst beter past (bijv. rond eigen afspraken)
+  for(let pass=0;pass<2;pass++)for(const k of ks){const cur=bs[k];for(const c of['X','V','L','N']){if(c===cur)continue;const t={...bs,[k]:c},v=evalS(t);if(v<bv-0.01){bv=v;bs=t}}}
+  ks.forEach(k=>S.sched[k]=bs[k]);return ks.length}
+function clearPlan(per){let n=0;for(const k of days(per.start,per.weeks*7))if(k>=today&&!(S.cev&&S.cev[k])&&S.sched[k]){delete S.sched[k];if(S.ct)delete S.ct[k];if(S.cn)delete S.cn[k];n++}return n}
+function openList(per){const T=(S.tick=S.tick||{})[per.key]=S.tick&&S.tick[per.key]||[];const ds=days(per.start,per.weeks*7).filter(k=>k>=today||isW(g(k)));
+  $('sheet').innerHTML=`<div class="w-full max-w-lg mx-auto bg-card border border-line rounded-t-2xl p-4 pb-8 max-h-[85vh] overflow-y-auto" data-act="noop" role="dialog" aria-label="Overnemen in InPlanning">
+  <div class="flex items-center gap-3"><div class="flex-1"><h2 class="text-lg font-bold">Overnemen in InPlanning</h2><p class="text-sm text-mut">${per.key} · vink af wat je hebt ingevuld (${T.length}/${ds.length})</p></div><button class="btn w-11 px-0" data-act="close" aria-label="Sluiten">✕</button></div>
+  <ul class="grid gap-1 mt-3">${ds.map(k=>{const c=g(k),on=T.includes(k);return`<li><button data-act="tick" data-k="${k}" data-p="${per.key}" class="w-full flex items-center gap-3 p-2 rounded-xl ${on?'opacity-40':''}"><span class="w-6 h-6 rounded-md border border-line grid place-items-center text-sm">${on?'✓':''}</span><span class="w-20 text-left text-sm text-mut">${dl(k)}</span>${badge(c)}<span class="flex-1 text-left text-sm">${SH[c].n}${isW(c)?' '+timesK(k):''}</span></button></li>`}).join('')}</ul>
+  <button class="btn w-full mt-3" data-act="copyper">Kopieer als tekst</button></div>`;$('sheet').hidden=false}
+function best(k){
+  const p=g(addK(k,-1)),n=g(addK(k,1)),mk=K(mon(P(k))),tgt=weekTarget(mk);
+  const open=days(mk,7).filter(x=>x!==k&&g(x)==='?').length;
+  const b0={...S.sched};delete b0[k];const base=new Set(analyze(b0,addK(k,-6),addK(k,4)).map(i=>i.k+i.m));
+  const all=['V','L','N','X'].map(c=>{const sch={...S.sched,[k]:c};
+    const iss=analyze(sch,addK(k,-6),addK(k,4)).filter(i=>!base.has(i.k+i.m));let pen=iss.reduce((a,i)=>a+i.w,0)+evPen(k,c);
+    const h=weekH(mk,sch);
+    if(h>tgt)pen+=(h-tgt)*(h>tgt+2?2:.8);
+    const reach=h+8.5*open;if(reach<tgt)pen+=(tgt-reach)*.7;
+    if(isW(c)&&p===c)pen-=1.5;
+    if(isW(c)&&isW(p)&&SH[c].o===SH[p].o+1)pen-=1;
+    if(c==='V'&&(p==='X'||p==='?'))pen-=.5;
+    if(c==='X'&&p==='N')pen-=3;
+    return{c,pen,iss,h}}).sort((a,b)=>a.pen-b.pen);
+  const b=all[0],c=b.c,parts=[];
+  if(c==='X'){
+    if(p==='N')parts.push('na nachtdiensten heeft je lichaam een volle hersteldag nodig');
+    else if(b.h+8>weekTarget(K(mon(P(k))))+2)parts.push(`je zit deze week al op ${num(b.h)} u, dus herstel gaat voor`);
+    else if(all.slice(1).every(x=>x.iss.length))parts.push('elke dienst hier geeft een rust- of rotatieconflict');
+    else parts.push('extra rust houdt je herstelscore hoog');
+  }else{
+    if(p===c)parts.push(`sluit aan op je ${SH[c].a}dienst van gisteren`);
+    else if(isW(p)&&SH[c].o>SH[p].o)parts.push(`roteert vooruit na je ${SH[p].a}dienst`);
+    else if(!isW(p))parts.push('rustige start na een vrije dag');
+    if(isW(n)&&SH[n].o>=SH[c].o)parts.push(`loopt mooi door naar ${SH[n].n.toLowerCase()}`);
+    else if(isW(n))parts.push(`let op: morgen ${SH[n].n.toLowerCase()} is achteruit`);
+    parts.push(`week komt op ${num(b.h)} u`);
+  }
+  const why=parts.join(', ');
+  return{all,why:why.charAt(0).toUpperCase()+why.slice(1)+'.'}}
+
+/* ---------- 48-uurs herstel-check & trainingsvenster ---------- */
+function recentLoad(k){
+  const prev=addK(k,-1);
+  const hw=(S.train.hevy&&S.train.hevy.list||[]).filter(w=>w.d===k||w.d===prev);
+  const ac=(S.train.acts||[]).filter(a=>(a.d===k||a.d===prev)&&a.i==='zwaar');
+  if(hw.length)return{heavy:true,label:`Hevy-workout (${hw[0].t}) op ${hw[0].d===k?'vandaag':'gisteren'}`};
+  if(ac.length)return{heavy:true,label:`zware activiteit (${ac[0].s}) op ${ac[0].d===k?'vandaag':'gisteren'}`};
+  return{heavy:false,label:''};
+}
+function slotFor(k){
+  const c=g(k),p=g(addK(k,-1)),n=g(addK(k,1)),T=x=>TK(k,x).map(toMin),W=(a,b,m,why)=>({a:fm(a),b:fm(b),m,why,am:a,bm:b});
+  let r;
+  if(c==='N'){const[s0,e]=T('N');r=p==='N'?W(e+480,e+540,'licht','tussen twee nachtdiensten'):W(600,660,'licht','vóór je eerste nacht, daarna voorslapen')}
+  else if(p==='N'&&isW(c))r={m:'rust',why:'te kort na je nachtdienst'};
+  else if(c==='V'){const[s0,e]=T('V'),a=e+75,b=Math.min(e+180,1230);r=b-a<45?{m:'rust',why:'te lange dienst'}:W(a,b,n==='V'?'matig':'zwaar',n==='V'?'morgen weer vroeg':'na je vroege dienst')}
+  else if(c==='L'){const[s0]=T('L'),a=Math.max(510,s0-300),b=s0-90;r=b-a<45?{m:'rust',why:'te weinig tijd vóór je dienst'}:W(a,b,p==='N'?'licht':'zwaar','vóór je late dienst')}
+  else if(c==='X')r=p==='N'?W(900,960,'licht','herstel na je nachtdienst'):W(600,780,'zwaar','vrije dag');
+  else r=W(600,720,'matig','dienst nog onbekend');
+
+  const rl=recentLoad(k);
+  if(rl.heavy&&r.m==='zwaar'){r.m='licht';r.why+=` (verlaagd i.v.m. 48-uurs herstel na ${rl.label})`}
+  const wt=(S.train.body&&S.train.body.watch||[]).find(w=>w.date===k||w.date===addK(k,-1));
+  if(wt&&+wt.sleep_hours>0&&+wt.sleep_hours<6&&r.m==='zwaar'){r.m='matig';r.why+=`, je sliep maar ${num(+wt.sleep_hours)} u`}
+  if(k===today&&r.bm!==undefined){const now=new Date().getHours()*60+new Date().getMinutes();if(now>r.bm-30)r={m:'rust',why:'het trainingsvenster voor vandaag is voorbij'}}
+  return r;
+}
+
+/* ---------- slaapmodel & compact dagadvies met samenvatting ---------- */
+function latestWake(k){const c=g(k);if(c==='V')return toMin(TK(k,'V')[0])-75;if(c==='L')return Math.min(540,toMin(TK(k,'L')[0])-150);return 540}
+function earliestBed(k){const c=g(k);if(c==='L'){const[a,e]=TK(k,'L').map(toMin);return (e<a?e+1440:e)+75}if(c==='V')return Math.max(1230,toMin(TK(k,'V')[1])+150);return 1290}
+function bedOf(k){const c=g(k),n=g(addK(k,1)),p=g(addK(k,-1));if(c==='N')return null;if(n==='N')return 1470;if(p==='N')return Math.max(1290,Math.min(1350,latestWake(addK(k,1))+1440-480));
+  return Math.max(earliestBed(k),Math.min(1380,latestWake(addK(k,1))+1440-480))}
+function wakeOf(k){const p=g(addK(k,-1)),c=g(k);if(p==='N'){const e=toMin(TK(addK(k,-1),'N')[1]);return c==='N'?e+420:e+270}
+  const b=bedOf(addK(k,-1)),lw=latestWake(k);return b==null?lw:Math.min(lw,b-1440+480)}
+const slp=(b,w)=>num((w+1440-b)/60);
+
+function advice(k){
+  const c=g(k),p=g(addK(k,-1)),n=g(addK(k,1)),it=[],tips=[];let ctx='';
+  // sortKey (sk) zorgt dat nacht-tijden (bijv 00:30 of 07:00 de volgende ochtend) altijd chronologisch onderaan staan
+  const A=(sk,t,cat,txt,d=0)=>it.push({sk,t,cat,txt,d});
+  const W=wakeOf(k),B=bedOf(k),PB=bedOf(addK(k,-1)),sl=slotFor(k);
+  const wakeTxt=PB!=null&&g(addK(k,-1))!=='N'?` (${slp(PB,W)} u slaap)`:'';
+  const bedTxt=()=>{const nw=wakeOf(addK(k,1));return B==null?'':` (${slp(B,nw)} u slaap tot ${fm(nw)})`};
+  let sum={slaap:'',sport:'',voeding:''};
+
+  if(c==='N'){
+    const s=toMin(TK(k,'N')[0]),e=toMin(TK(k,'N')[1]);
+    let b=k;while(g(addK(b,-1))==='N')b=addK(b,-1);let len=0;for(let x=b;g(x)==='N'&&len<15;x=addK(x,1))len++;
+    ctx=`Nachtblok · nacht ${dayIdx(k)-dayIdx(b)+1} van ${len}`;
+    const first=p!=='N',last=n!=='N';
+    if(first){
+      A(W,fm(W),'slaap','Opstaan'+wakeTxt+' + direct daglicht.');
+      if(sl.m!=='rust')A(sl.am,sl.a,'sport',`${sl.a}–${sl.b}: ${ML_[sl.m]} bewegen (${sl.why}).`);
+      A(s-510,fm(s-510),'slaap',`Voorslapen: 90 min (tot ${fm(s-420)}).`);
+      sum.slaap=`Op ${fm(W)} + voorslapen ${fm(s-510)}–${fm(s-420)}`;
+      tips.push('Eerste nacht: 90 min voorslapen verlaagt je slaapdruk rond de dip van 04:00.');
+    }else{
+      const slEnd=e+420;
+      A(e+30,fm(e+30),'slaap',`Hoofdslaapblok direct na dienst tot ± ${fm(slEnd)}.`);
+      A(e+450,fm(e+450),'licht','Opstaan + 20 min daglicht buiten.');
+      A(e+480,fm(e+480),'eten','Ontbijt: eiwitrijke maaltijd of kwark-smoothie.');
+      if(sl.m!=='rust')A(sl.am,sl.a,'sport',`${sl.a}–${sl.b}: ${ML_[sl.m]} bewegen (wandelen/mobiliteit).`);
+      sum.slaap=`Na dienst tot ${fm(slEnd)}`;
+    }
+    A(s-180,fm(s-180),'eten','Warme hoofdmaaltijd + creatine (niet te vet).');
+    A(s-60,fm(s-60),'cafeine',`Koffie toegestaan tot ${fm(s+210)} (cafeïne-stop).`);
+    A(s,fm(s),'dienst',`Nachtdienst ${TK(k,'N')[0]}–${TK(k,'N')[1]}`);
+    A(s+120,fm(s+120),'eten','Nacht-snack: lichte eiwitten (bijv. 250 g kwark of 2 eieren).');
+    A(s+210,fm(s+210),'cafeine','Cafeïne-stop: alleen nog water of kruidenthee.');
+    A(e+1440,fm(e),'dienst','Einde dienst. Zonnebril op naar huis.',1);
+    A(e+1460,fm(e+20),'eten','Licht ontbijt (kwark/banaan) + magnesium vóór het slapen.',1);
+    if(last){
+      A(e+1470,fm(e+30),'slaap',`Kort slaapblok tot ± ${fm(e+270)} (max 4 u) om vanavond weer normaal te slapen.`,1);
+      sum.slaap+=(first?' · ':'')+'Na dienst max 4 u';
+      tips.push('Laatste nacht: maximaal 4 uur slapen en daarna daglicht pakken zet je biologische klok direct terug.');
+    }else{
+      A(e+1470,fm(e+30),'slaap',`Slaapblok tot ± ${fm(e+420)} (volgende nacht volgt).`,1);
+    }
+    sum.sport=sl.m==='rust'?'Rustdag':`${sl.a}–${sl.b} (${ML_[sl.m]})`;
+    sum.voeding=`Cafeïne-stop ${fm(s+210)} · 's nachts licht & eiwitrijk`;
+    tips.push(`Geen cafeïne meer na ${fm(s+210)}, anders slaap je oppervlakkig na je dienst.`);
+  }
+  else if(c==='V'){
+    const s=toMin(TK(k,'V')[0]),e=toMin(TK(k,'V')[1]);
+    A(W,fm(W),'slaap','Opstaan'+wakeTxt+' + direct fel licht.');
+    A(s-45,fm(s-45),'eten','Snel eiwitrijk ontbijt (kwark/havermout of eieren).');
+    A(s,fm(s),'dienst',`Vroege dienst ${TK(k,'V')[0]}–${TK(k,'V')[1]}`);
+    A(Math.max(s+180,B-480),fm(Math.max(s+180,B-480)),'cafeine','Cafeïne-stop: op tijd afbouwen voor vanavond.');
+    if(sl.m!=='rust')A(sl.am,sl.a,'sport',`${sl.a}–${sl.b}: ${ML_[sl.m]} trainen (${sl.why}).`);
+    A((sl.bm||e+90)+15,fm((sl.bm||e+90)+15),'eten','Herstelmaaltijd met eiwitten + creatine.');
+    A(B-60,fm(B-60),'eten','Avondeten & magnesium (± 1 u voor slapen).');
+    A(B,fm(B),'slaap','Naar bed'+bedTxt()+'.');
+    sum.slaap=`Op ${fm(W)} · Bed ${fm(B)}`;
+    sum.sport=sl.m==='rust'?'Rustdag':`${sl.a}–${sl.b} (${ML_[sl.m]})`;
+    sum.voeding=`Cafeïne-stop ${fm(Math.max(s+180,B-480))} · Snel ontbijt`;
+    tips.push('Vroege dienst: op tijd naar bed weegt zwaarder dan uitslapen of dutten.');
+    if(n==='V')tips.push('Morgen weer vroeg: houd training vandaag matig zodat je herstelt in een kortere nacht.');
+  }
+  else if(c==='L'){
+    const s=toMin(TK(k,'L')[0]),e=toMin(TK(k,'L')[1]),endReal=e<s?e+1440:e;
+    A(W,fm(W),'slaap','Opstaan'+wakeTxt+' + ochtendlicht.');
+    A(W+30,fm(W+30),'eten','Ontbijt met eiwitten.');
+    if(sl.m!=='rust')A(sl.am,sl.a,'sport',`${sl.a}–${sl.b}: ${ML_[sl.m]} trainen (${sl.why}).`);
+    A(Math.max(s-120,(sl.bm||0)+30),fm(Math.max(s-120,(sl.bm||0)+30)),'eten','Warme hoofdmaaltijd + creatine vóór de dienst.');
+    A(s,fm(s),'dienst',`Late dienst ${TK(k,'L')[0]}–${TK(k,'L')[1]}`);
+    A(B-420,fm(B-420),'cafeine','Cafeïne-stop tijdens de dienst.');
+    A(endReal-240,fm(endReal-240),'eten','Lichte avondmaaltijd in de dienst.');
+    A(endReal+30,fm(endReal+30),'eten','Thuis: afschakelen, gedimd licht + magnesium.',endReal>=1440?1:0);
+    A(B,fm(B),'slaap',(n==='V'?'Direct naar bed (korte rust tot vroege dienst)':'Naar bed')+bedTxt()+'.',B>=1440?1:0);
+    sum.slaap=`Op ${fm(W)} · Bed ${fm(B)}`;
+    sum.sport=sl.m==='rust'?'Rustdag':`${sl.a}–${sl.b} (${ML_[sl.m]})`;
+    sum.voeding=`Hoofdmaaltijd vóór ${fm(s)} · Stop ${fm(B-420)}`;
+    tips.push('Train vóór je late dienst; daarna kun je rustig herstellen in je slaap.');
+  }
+  else if(c==='X'){
+    if(p==='N'){
+      const e=toMin(TK(addK(k,-1),'N')[1]);ctx='Hersteldag na nachtblok';
+      A(e+30,fm(e+30),'slaap',`Kort slaapblok tot ± ${fm(e+270)} (max 4 u).`);
+      A(e+270,fm(e+270),'licht','Opstaan + 30 min naar buiten in daglicht.');
+      A(750,'12:30','eten','Lunch op normale tijd + creatine.');
+      A(840,'14:00','cafeine','Cafeïne-stop.');
+      if(sl.m!=='rust')A(sl.am,sl.a,'sport',`${sl.a}–${sl.b}: Actieve rust (${sl.why}).`);
+      A(B-60,fm(B-60),'eten','Avondeten + magnesium.');
+      A(B,fm(B),'slaap','Op normale tijd naar bed'+bedTxt()+'.');
+      sum.slaap=`Max 4 u na dienst · Bed ${fm(B)}`;
+      sum.sport='Actieve rust (licht)';
+      sum.voeding='Normaal dagritme hervatten';
+      tips.push('Na een nachtblok is je herstelvermogen lager: houd beweging licht.');
+    }else{
+      ctx=n==='N'?'Vrij · morgen eerste nacht':'Vrije dag';
+      A(W,fm(W),'slaap','Opstaan'+wakeTxt+' + daglicht.');
+      A(W+45,fm(W+45),'eten','Uitgebreid eiwitrijk ontbijt.');
+      if(sl.m!=='rust')A(sl.am,sl.a,'sport',`${sl.a}–${sl.b}: ${ML_[sl.m]} trainen (${sl.why}).`);
+      A(B-420,fm(B-420),'cafeine','Cafeïne-stop.');
+      A(B-60,fm(B-60),'eten','Avondeten + magnesium & creatine.');
+      A(B,fm(B),'slaap',(n==='N'?'Iets later naar bed richting je nachtdienst':'Naar bed')+bedTxt()+'.');
+      sum.slaap=`Op ${fm(W)} · Bed ${fm(B)}`;
+      sum.sport=sl.m==='rust'?'Rustdag':`${sl.a}–${sl.b} (${ML_[sl.m]})`;
+      sum.voeding=`Cafeïne-stop ${fm(B-420)}`;
+    }
+  }
+
+  const pd=planDay(k);
+  if(pd){
+    const sp=it.filter(i=>i.cat==='sport'&&!i.d);
+    if(pd.rest){
+      sp.forEach(i=>i.txt='Rustdag volgens je trainingsplan. '+pd.why);
+      sum.sport='Rustdag (plan)';
+    }else{
+      const txt=`${pd.type}${pd.sl.a?' ('+pd.sl.a+'–'+pd.sl.b+')':''}: ${pd.ex.slice(0,3).map(e=>e[0]).join(', ')}${pd.ex.length>3?' …':''}`;
+      if(sp.length)sp.forEach(i=>i.txt=txt);else if(pd.sl.a)A(pd.sl.am,pd.sl.a,'sport',txt);
+      sum.sport=`${pd.type} (${pd.sl.a||'vandaag'})`;
+    }
+    if(pd.why)tips.unshift(pd.why);
+  }
+  it.sort((a,b)=>a.sk-b.sk);
+  return{it,tips,ctx,sum};
+}
+
+/* ---------- weergave ---------- */
+const issueList=list=>list.length?`<ul class="grid gap-2 mt-3">${list.map(i=>`<li class="iss"><b>${dl(i.k)}</b> · ${i.m}</li>`).join('')}</ul>`:'<p class="ok">Geen rust- of rotatieproblemen.</p>';
+function bar(h,target){const pct=Math.min(100,h/(target*1.3)*100),mark=target/(target*1.3)*100,col=h>target+2?'#f87171':h>=target-2?'#22c55e':'#f59e0b';
+  return`<div class="relative h-3 rounded-full bg-line mt-2"><div class="h-3 rounded-full" style="width:${pct}%;background:${col}"></div><div class="absolute -top-1 -bottom-1 w-0.5 bg-white/70" style="left:${mark}%"></div></div>`}
+function hoursCard(mk){const h=weekH(mk),d=h-S.contract;
+  const msg=d>0?`<span class="text-red-300">+${num(d)} u boven contract</span>`:d<0?`nog ${num(-d)} u in te plannen`:'precies op contract';
+  return`<section class="card mt-4"><div class="flex justify-between items-baseline gap-2"><h2 class="font-semibold">Uren deze week</h2><span class="tabular-nums"><b class="text-2xl">${num(h)}</b> <span class="text-mut">/ ${S.contract} u</span></span></div>${bar(h,S.contract)}<p class="text-sm text-mut mt-2">${msg}${h>48?' · <span class="text-red-300">boven de 48 u-grens</span>':''}</p>
+  ${(l=>l.length?`<details class="mt-3"><summary class="text-sm font-semibold text-red-300 cursor-pointer">${l.length} rust- of rotatiewaarschuwing${l.length>1?'en':''} ▾</summary>${issueList(l)}</details>`:'<p class="ok">Geen rust- of rotatieproblemen.</p>')(analyze(S.sched,mk,addK(mk,6)))}</section>`}
+function dayRow(k){const c=g(k),iss=analyze(S.sched,k,k);
+  return`<button data-act="open" data-k="${k}" class="w-full flex items-center gap-3 p-3 rounded-2xl bg-card border ${k===S.sel?'border-slate-400':'border-line'} text-left">
+  <div class="w-10 text-center"><div class="text-xs text-mut">${DN[wd(k)]}</div><div class="text-xl font-bold ${k===today?'text-sky-300':''}">${P(k).getDate()}</div></div>
+  ${badge(c,1)}<div class="flex-1"><div class="font-semibold">${SH[c].n}${actsOn(k).map(a=>` <span class="chip align-middle" style="--c:#34d399">${esc(a.s)}</span>`).join('')}${(pd=>pd&&!pd.rest?` <span class="chip align-middle" style="--c:#38bdf8">${esc(pd.type)}</span>`:'')(planDay(k))}${((S.pev&&S.pev[k])||[]).slice(0,1).map(x=>` <span class="chip align-middle" style="--c:#cbd5e1">${esc(x.n)}</span>`).join('')}</div><div class="text-sm text-mut tabular-nums truncate empty:hidden">${timesK(k)}${S.cn&&S.cn[k]?' · '+esc(S.cn[k]):''}</div></div>
+  ${iss.length?'<span class="w-6 h-6 rounded-full bg-red-500/20 text-red-300 grid place-items-center text-sm font-bold" title="Waarschuwing">!</span>':''}
+  <span class="text-sm text-mut tabular-nums whitespace-nowrap text-right">${isW(c)?num(hrsK(k))+' u':''}</span></button>`}
+function nav(label,sub,extra){return`<div class="flex items-center gap-1 mb-3"><button class="ib" data-act="nav" data-d="-1" aria-label="Vorige"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button><button class="flex-1 text-center" data-act="today" aria-label="Naar vandaag"><div class="font-bold text-lg leading-tight">${label}</div>${sub?`<div class="text-xs text-mut">${sub}</div>`:''}</button><button class="ib" data-act="nav" data-d="1" aria-label="Volgende"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>${extra||''}</div>`}
+function isoW(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+3-(t.getUTCDay()+6)%7);const f=new Date(Date.UTC(t.getUTCFullYear(),0,4));return 1+Math.round(((t-f)/864e5-3+(f.getUTCDay()+6)%7)/7)}
+
+function vRooster(){const a=P(S.anchor);
+  const tog=`<button class="ib" data-act="view" data-v="${S.view==='week'?'maand':'week'}" aria-label="${S.view==='week'?'Maandweergave':'Weekweergave'}">${S.view==='week'?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>'}</button>`;
+  const sync=S.cal.at&&MCP?(calBusy?'agenda bijwerken…':'agenda '+new Date(S.cal.at).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'})):'';
+  let body='';
+  if(S.view==='week'){const m=mon(a),mk=K(m),e=add(m,6);
+    body+=nav(`Week ${isoW(m)}`,`${m.getDate()} ${MN[m.getMonth()]} – ${e.getDate()} ${MN[e.getMonth()]}${sync?' · '+sync:''}`,tog)+`<div class="grid gap-2">${days(mk,7).map(dayRow).join('')}</div>`+hoursCard(mk);
+  }else{const f=new Date(a.getFullYear(),a.getMonth(),1),l=new Date(a.getFullYear(),a.getMonth()+1,0),start=K(mon(f)),n=Math.ceil((dayIdx(K(l))-dayIdx(start)+1)/7)*7;
+    const inM=days(K(f),l.getDate()),tot=inM.reduce((s,k)=>s+hrsK(k),0),tgt=S.contract*l.getDate()/7;
+    body+=nav(ML[a.getMonth()][0].toUpperCase()+ML[a.getMonth()].slice(1),String(a.getFullYear())+(sync?' · '+sync:''),tog)+`<div class="grid grid-cols-7 gap-1 text-center text-xs text-mut mb-1">${DN.map(d=>`<div>${d}</div>`).join('')}</div>
+    <div class="grid grid-cols-7 gap-1">${days(start,n).map(k=>{const c=g(k),im=P(k).getMonth()===a.getMonth(),w=analyze(S.sched,k,k).length;
+      return`<button data-act="open" data-k="${k}" class="relative flex flex-col items-center gap-1 py-2 rounded-xl bg-card border ${k===S.sel?'border-slate-400':'border-line'} ${im?'':'opacity-40'}"><span class="text-xs ${k===today?'text-sky-300 font-bold':'text-mut'}">${P(k).getDate()}</span>${badge(c)}${w?'<span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-400"></span>':''}</button>`}).join('')}</div>
+    <section class="card mt-4"><div class="flex justify-between items-baseline gap-2"><h2 class="font-semibold">Uren ${ML[a.getMonth()]}</h2><span class="tabular-nums"><b class="text-2xl">${num(tot)}</b> <span class="text-mut">/ ${num(tgt)} u</span></span></div>${bar(tot,tgt)}
+    <p class="text-sm text-mut mt-2">${tot>tgt?`<span class="text-red-300">+${num(tot-tgt)} u boven contract</span>`:`nog ${num(tgt-tot)} u in te plannen`} · ${S.contract} u/week × ${num(l.getDate()/7)} weken</p>
+    ${(x=>x.length?`<details class="mt-3"><summary class="text-sm font-semibold text-red-300 cursor-pointer">${x.length} rust- of rotatiewaarschuwing${x.length>1?'en':''} ▾</summary>${issueList(x)}</details>`:'<p class="ok">Geen rust- of rotatieproblemen.</p>')(analyze(S.sched,K(f),K(l)))}</section>`;
+  }
+  return body+vSettings()}
+
+function vSettings(){
+  return`<details id="set" class="card mt-4" ${setOpen?'open':''}><summary class="font-semibold cursor-pointer flex items-center justify-between"><span>Instellingen, agenda & back-up</span><span class="text-xs text-sky-300">Openen</span></summary><div class="mt-3">${vCal()}</div>
+  <div class="grid sm:grid-cols-3 gap-3 mt-3">${['V','L','N'].map(c=>`<div class="grid gap-1 text-sm"><div class="flex items-center gap-2">${badge(c)}<b>${SH[c].n}</b></div><label>Start<input type="time" data-set="t.${c}.0" value="${S.t[c][0]}"></label><label>Eind<input type="time" data-set="t.${c}.1" value="${S.t[c][1]}"></label></div>`).join('')}</div>
+  <div class="grid grid-cols-2 gap-3 mt-3 text-sm"><label>Contract (u/week)<input type="number" min="0" max="80" data-set="contract" value="${S.contract}"></label><label>Pauze per dienst (min)<input type="number" min="0" max="120" data-set="pause" value="${S.pause}"></label></div>
+  <div class="flex flex-wrap gap-2 mt-4"><p class="w-full text-sm ${cloudOk?'text-emerald-300':'text-mut'}">${cloudOk?'Cloud-opslag actief (gesynchroniseerd met je Claude-account).':'Alleen lokaal opgeslagen.'}</p><button class="btn" data-act="copyjson">Kopieer back-up</button><button class="btn" data-act="copytxt">Kopieer rooster als tekst</button><button class="btn" data-act="sample">Voorbeeldrooster</button><button class="btn ${resetArmed?'bg-red-600 border-red-600':''}" data-act="reset">${resetArmed?'Zeker? Tik nogmaals':'Rooster wissen'}</button></div>
+  <label class="block text-sm mt-4">Back-up terugzetten<textarea id="imp" rows="3" placeholder="Plak hier je gekopieerde back-up"></textarea></label><button class="btn mt-2" data-act="import">Back-up laden</button></details>`}
+
+function vAdvies(){
+  const k=S.sel,c=g(k),{it,tips,ctx,sum}=advice(k),iss=analyze(S.sched,k,addK(k,0));
+  const strip=days(K(add(mon(P(k)),-7)),28).map(x=>`<button data-act="sel" data-k="${x}" ${x===k?'id="cur"':''} class="flex flex-col items-center gap-1 px-2 py-2 rounded-xl border ${x===k?'bg-card border-slate-400':'border-transparent'}"><span class="text-xs ${x===today?'text-sky-300':'text-mut'}">${DN[wd(x)]} ${P(x).getDate()}</span>${badge(g(x))}</button>`).join('');
+  let main;
+  if(c==='?'){
+    const b=best(k);
+    main=`<p class="mt-3 text-sm text-mut">Deze dag is nog open. Beste keuze volgens je rooster:</p><div class="flex items-start gap-3 mt-2 p-3 rounded-xl bg-bg border border-line">${badge(b.all[0].c,1)}<p class="text-sm">${b.why}</p></div>${pick(k,b)}`;
+  }else{
+    main=`
+    <div class="grid sm:grid-cols-3 gap-2 mt-4">
+      <div class="p-3 rounded-xl bg-bg border border-line"><div class="text-[11px] uppercase tracking-wider text-indigo-300 font-bold">Slaap</div><div class="text-sm font-semibold mt-0.5">${sum.slaap}</div></div>
+      <div class="p-3 rounded-xl bg-bg border border-line"><div class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">Training</div><div class="text-sm font-semibold mt-0.5">${sum.sport}</div></div>
+      <div class="p-3 rounded-xl bg-bg border border-line"><div class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Voeding & Cafeïne</div><div class="text-sm font-semibold mt-0.5">${sum.voeding}</div></div>
+    </div>
+    <ol class="tl mt-5">${it.map(i=>{const[l,col]=CAT[i.cat];return`<li style="--c:${i.cat==='dienst'?SH[c].c:col}"><i></i><div class="flex flex-wrap items-center gap-2"><time class="tabular-nums font-bold">${i.t}</time><span class="chip" style="--c:${i.cat==='dienst'?SH[c].c:col}">${l}</span>${i.d?`<span class="text-xs text-mut">${i.d>0?'volgende ochtend':'avond ervoor'}</span>`:''}</div><p class="text-sm text-slate-300 mt-0.5">${i.txt}</p></li>`}).join('')}</ol>
+    ${tips.length?`<details class="mt-3 rounded-xl bg-bg border border-line p-3"><summary class="text-sm font-semibold text-sky-300 cursor-pointer flex items-center justify-between"><span>Waarom dit advies? (${tips.length} toelichtingen)</span><span>▾</span></summary><div class="grid gap-2 mt-2.5 pt-2.5 border-t border-line">${tips.map(t=>`<p class="text-sm text-slate-300">• ${t}</p>`).join('')}</div></details>`:''}`;
+  }
+  return`<div class="strip flex gap-1 -mx-1 px-1 mb-3">${strip}</div>
+  <section class="card"><div class="flex items-center gap-3">${badge(c,1)}<div class="flex-1"><h2 class="text-xl font-bold">${dlong(k)}</h2><p class="text-sm text-mut">${SH[c].n} · ${timesK(k)}${ctx?' · '+ctx:''}${S.cn&&S.cn[k]?' · '+esc(S.cn[k]):''}</p></div><button class="btn" data-act="open" data-k="${k}">Wijzig</button></div>
+  ${actsOn(k).length?`<div class="flex flex-wrap gap-2 mt-3">${actsOn(k).map(a=>`<span class="chip" style="--c:#34d399">${esc(a.s)} · ${a.m} min · ${a.i}</span>`).join('')}</div>`:''}
+  ${iss.length?issueList(iss):''}${main}</section>`}
+
+function pick(k,b){return`<div class="grid grid-cols-4 gap-2 mt-3">${['V','L','N','X'].map(c=>{const r=b.all.find(x=>x.c===c),top=b.all[0].c===c;
+  return`<button data-act="set" data-k="${k}" data-c="${c}" class="flex flex-col items-center gap-1 py-2 rounded-xl border ${top?'border-white bg-white/5':'border-line'} ${g(k)===c?'ring-2 ring-sky-400':''}">${badge(c)}<span class="text-xs font-semibold">${SH[c].n}</span><span class="text-[11px] ${r.iss.some(i=>i.w>=10)?'text-red-300':'text-mut'}">${top?'Beste':r.iss.some(i=>i.w>=10)?'Conflict':'Kan'}</span></button>`}).join('')}</div>`}
+
+function vPlan(){const per=periodOf(S.anchor),tg=pTarget(per),hp=pHours(per),weeks=Array.from({length:per.weeks},(_,i)=>addK(per.start,i*7));
+  const all=days(per.start,per.weeks*7),opens=all.filter(k=>k>=today&&g(k)==='?'),cnt=c=>all.filter(k=>g(k)===c).length,diff=hp-tg;
+  const head=`<section class="card"><div class="flex items-baseline justify-between gap-2"><h2 class="text-lg font-bold">Uren deze periode</h2><span class="tabular-nums"><b class="text-2xl">${num(hp)}</b> <span class="text-mut">/ ${num(tg)} u</span></span></div>${bar(hp,tg)}
+   <p class="text-sm mt-2 ${diff>2?'text-red-300':'text-mut'}">${Math.abs(diff)<.5?'Precies goed.':diff>0?`${num(diff)} u te veel gepland.`:`Nog ${num(-diff)} u in te plannen.`}</p>
+   <div class="flex flex-wrap gap-2 mt-3">${['V','L','N','X','?'].map(c=>`<span class="chip" style="--c:${SH[c].c}">${SH[c].n} ${cnt(c)}</span>`).join('')}</div>
+   <label class="block text-sm text-mut mt-4">Te plannen uren volgens InPlanning<input type="number" inputmode="decimal" step="0.5" data-pt="${per.key}" value="${S.ptarget&&S.ptarget[per.key]||''}" placeholder="${num(S.contract*per.weeks)} (${S.contract} u × ${per.weeks} weken)"></label>
+   <div class="flex items-center justify-between gap-3 mt-4"><div><div class="text-sm font-semibold">Vrije weekenden</div><div class="text-xs text-mut">${freeWeekends(per)} van ${Math.min(S.prefs&&S.prefs.weekends!=null?S.prefs.weekends:2,per.weeks)} gewenst</div></div><div class="flex items-center gap-1"><button class="ib" data-act="pref" data-d="-1" aria-label="Minder">−</button><b class="w-6 text-center tabular-nums">${S.prefs&&S.prefs.weekends!=null?S.prefs.weekends:2}</b><button class="ib" data-act="pref" data-d="1" aria-label="Meer">+</button></div></div>
+   <div class="flex items-center justify-between gap-3 mt-3"><div><div class="text-sm font-semibold">Nachtdiensten</div><div class="text-xs text-mut">${cnt('N')} gepland · ${nightTarget()} gewenst</div></div><div class="flex items-center gap-1"><button class="ib" data-act="prefn" data-d="-1" aria-label="Minder">−</button><b class="w-6 text-center tabular-nums">${nightTarget()}</b><button class="ib" data-act="prefn" data-d="1" aria-label="Meer">+</button></div></div>
+   <div class="flex items-center justify-between gap-3 mt-3"><div><div class="text-sm font-semibold">Max. werkdagen op rij</div><div class="text-xs text-mut">Daarna altijd een vrije dag</div></div><div class="flex items-center gap-1"><button class="ib" data-act="prefrow" data-d="-1" aria-label="Minder">−</button><b class="w-6 text-center tabular-nums">${maxRow()}</b><button class="ib" data-act="prefrow" data-d="1" aria-label="Meer">+</button></div></div>
+   <div class="grid grid-cols-2 gap-2 mt-4"><button class="btn pri" data-act="${opens.length?'autofill':'replan'}">${opens.length?'Vul slim in':'Opnieuw plannen'}</button><button class="btn" data-act="tolist">Naar InPlanning</button></div>
+   <p class="text-xs mt-3 ${S.pev?'text-emerald-300':'text-mut'}">${S.pev?`Agenda: ${evCount(per)} eigen ${evCount(per)===1?'afspraak':'afspraken'} in deze periode ${evCount(per)===1?'wordt':'worden'} meegenomen.`:MCP?'Agenda: nog geen afspraken opgehaald. Tik bij Rooster → Instellingen op Synchroniseer.':'Agenda niet gekoppeld.'}</p>
+   ${undo?'<button class="text-xs text-mut underline mt-2" data-act="undo">Laatste planning ongedaan maken</button>':''}
+   <details class="mt-3 text-xs text-mut"><summary class="cursor-pointer underline">Hoe plant het algoritme?${S.pev?` · ${evCount(per)} eigen afspraken meegenomen`:''}</summary><p class="mt-1">De planner roteert vooruit (vroeg → laat → nacht → vrij), houdt minimaal 11 u rust en 46 u na 3+ nachten, en laat bestaande diensten uit je agenda staan. Hij kijkt ook naar de laatste dagen van de vorige periode en de eerste week van de volgende, zodat de overgang klopt (geen te korte rust, geen achteruit draaien, geen 7 werkdagen op rij). Dagen met een eigen afspraak uit je agenda krijgt hij liever vrij, en een dienst die over een afspraak heen valt (inclusief een uur reistijd) vermijdt hij.</p></details></section>`;
+  const wk=weeks.map(w=>{const s=score(w),h=weekH(w),col=s>=75?'#22c55e':s>=50?'#f59e0b':'#f87171',iss=analyze(S.sched,w,addK(w,6));
+    return`<section class="card mt-3"><div class="flex items-center gap-4"><div class="ring" style="--p:${s};--c:${col}"><span>${s}%</span></div><div class="flex-1"><h3 class="font-semibold">Week ${isoW(P(w))}</h3><p class="text-sm text-mut">Herstelscore · ${num(h)} / ${S.contract} u · ${(n=>n+(n===1?' nacht':' nachten'))(days(w,7).filter(k=>g(k)==='N').length)}</p></div></div>
+    <div class="grid grid-cols-7 gap-1 mt-3">${days(w,7).map(k=>`<button data-act="open" data-k="${k}" class="flex flex-col items-center gap-1 py-1 rounded-lg ${analyze(S.sched,k,k).length?'bg-red-500/10':''}"><span class="text-[11px] text-mut">${DN[wd(k)]} ${P(k).getDate()}</span>${badge(g(k))}</button>`).join('')}</div>${iss.length?`<details class="mt-3"><summary class="text-sm font-semibold text-red-300 cursor-pointer">${iss.length} waarschuwing${iss.length>1?'en':''} ▾</summary>${issueList(iss)}</details>`:''}</section>`}).join('');
+  const op=opens.length?`<details class="card mt-3"><summary class="flex items-center justify-between gap-2 cursor-pointer"><h2 class="font-semibold">Open dagen (${opens.length})</h2><span class="text-xs text-sky-300">Per dag kiezen ▾</span></summary>
+    ${opens.slice(0,8).map(k=>{const b=best(k);return`<div class="mt-4 pt-4 border-t border-line"><div class="flex items-center gap-2"><b>${dlong(k)}</b></div><p class="text-sm text-slate-300 mt-1">${b.why}</p>${pick(k,b)}</div>`}).join('')}
+    ${opens.length>8?`<p class="text-sm text-mut mt-3">En nog ${opens.length-8} open dagen; “Vul slim in” neemt ze allemaal mee.</p>`:''}</details>`:'<p class="ok card mt-3">Geen open dagen meer in deze periode.</p>';
+  return nav(per.key,`${dl(per.start)} – ${dl(per.end)} · ${per.weeks} weken`)+head+op+wk}
+
+function openSheet(k){S.sel=k;const c=g(k),b=best(k),iss=analyze(S.sched,k,addK(k,3)).filter(i=>i.k===k||i.k===addK(k,1)||i.k===addK(k,2));
+  $('sheet').innerHTML=`<div class="w-full max-w-lg mx-auto bg-card border border-line rounded-t-2xl p-4 pb-8" data-act="noop" role="dialog" aria-label="Dienst kiezen">
+  <div class="flex items-center gap-3"><div class="flex-1"><h2 class="text-lg font-bold">${dlong(k)}</h2><p class="text-sm text-mut">${SH[c].n} · ${timesK(k)}</p></div><button class="btn w-11 px-0" data-act="close" aria-label="Sluiten">✕</button></div>
+  <div class="grid grid-cols-5 gap-2 mt-4">${['V','L','N','X','?'].map(x=>`<button data-act="set" data-k="${k}" data-c="${x}" class="flex flex-col items-center gap-1 py-2 rounded-xl border ${c===x?'border-white bg-white/5':'border-line'}">${badge(x)}<span class="text-xs">${SH[x].n}</span></button>`).join('')}</div>
+  ${S.cev&&S.cev[k]?(()=>{const ce=S.cev[k],same=ce.c===c&&S.ct&&S.ct[k];return`<div class="flex items-center gap-3 mt-4 p-3 rounded-xl bg-bg border border-line">${badge(ce.c)}<p class="text-sm flex-1"><b>Uit je agenda:</b> ${esc(ce.n)} · ${ce.t[0]}–${ce.t[1]}</p>${same?'':`<button class="btn" data-act="fromcal" data-k="${k}">Terugzetten</button>`}</div>`})():`<div class="flex items-start gap-3 mt-4 p-3 rounded-xl bg-bg border border-line">${badge(b.all[0].c)}<p class="text-sm"><b>Beste keuze: ${SH[b.all[0].c].n}.</b> ${b.why}</p></div>`}
+  ${iss.length?issueList(iss):''}
+  <button class="btn pri w-full mt-4" data-act="advise" data-k="${k}">Bekijk dagadvies</button></div>`;
+  $('sheet').hidden=false}
+
+/* ---------- cloud-opslag ---------- */
+let DB=null,UID=null,cloudOk=false,cloudT=null,cloudBusy=false,cloudLast={};
+const cleanChat=()=>chat.slice(-60).map(m=>({role:m.role,content:String(m.content).slice(0,4000)+(m.img?' [foto]':''),err:m.err?1:0}));
+function cloudDocs(){const{train,...st}=S;return{state:st,train,chat:{list:cleanChat(),at:S.chatAt||0}}}
+function cloudSave(){if(!DB||!UID)return;clearTimeout(cloudT);cloudT=setTimeout(cloudFlush,1500)}
+async function cloudFlush(){if(cloudBusy){cloudSave();return}cloudBusy=true;try{const d=cloudDocs();for(const k of Object.keys(d)){const j=JSON.stringify(d[k]);if(cloudLast[k]===j)continue;await DB.doc('data/users/'+UID+'/'+k).set(JSON.parse(j));cloudLast[k]=j}cloudOk=true}catch(e){cloudOk=false}cloudBusy=false}
+async function cloudInit(){try{const [db,us]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!us)return;const id=await us.id();if(!id)return;
+  const get=k=>db.doc('data/users/'+id+'/'+k).get();const [a,b,c]=await Promise.all([get('state'),get('train'),get('chat')]);
+  const st=a.exists?a.data():null;
+  if(st&&(st.savedAt||0)>(S.savedAt||0)){const tab=S.tab;S={...JSON.parse(JSON.stringify(st)),tab};S.train=b.exists?JSON.parse(JSON.stringify(b.data())):S.train||{};
+    for(const k of['schema','notes','hevy','plan','acts'])if(S.train[k]===undefined)S.train[k]=k==='notes'||k==='acts'?[]:k==='schema'?'':null;if(!S.cal)S.cal={auto:true,at:0,msg:'',kw:'dienst, vroeg, laat, nacht, spoed, noodhulp, i&s, piket'};
+    if(c.exists&&Array.isArray(c.data().list))chat=c.data().list.map(m=>({role:m.role,content:m.content,err:m.err}));
+    try{localStorage.setItem('dienstcoach-v1',JSON.stringify(S));localStorage.setItem('dienstcoach-chat',JSON.stringify(chat))}catch(e){}
+    cloudLast={state:JSON.stringify(cloudDocs().state),train:JSON.stringify(S.train),chat:JSON.stringify(cloudDocs().chat)}}
+  DB=db;UID=id;cloudOk=true;if(!st||(st.savedAt||0)<(S.savedAt||0))cloudFlush();render()}catch(e){}}
+try{if(window.claude&&claude.use)cloudInit()}catch(e){}
+
+/* ---------- AI-coach & tools ---------- */
+let AI=null,canImg=false,chat=[],draft='',img=null,busy=false,undo=null;
+try{const c=JSON.parse(localStorage.getItem('dienstcoach-chat'));if(Array.isArray(c))chat=c.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string').map(m=>({role:m.role,content:m.content,err:m.err}))}catch(e){}
+function saveChat(){S.chatAt=Date.now();save();try{localStorage.setItem('dienstcoach-chat',JSON.stringify(chat.slice(-60).map(m=>({role:m.role,content:m.content+(m.img?' [foto]':''),err:m.err}))))}catch(e){}}
+try{window.claude?.use?.('sample').then(x=>{AI=x;if(x&&x.limits)x.limits().then(l=>{canImg=!!(l&&l.images);render()}).catch(()=>{});render()}).catch(()=>{})}catch(e){}
+const TOOLS=[
+ {name:'set_shifts',description:'Zet diensten in het rooster van de gebruiker. shift is V (vroeg), L (laat), N (nacht), X (vrij) of ? (open/wissen). date is JJJJ-MM-DD.',
+  inputSchema:{type:'object',properties:{changes:{type:'array',items:{type:'object',properties:{date:{type:'string'},shift:{type:'string',enum:['V','L','N','X','?']}},required:['date','shift']}}},required:['changes']},
+  execute(inp){const ch=inp&&inp.changes;if(!Array.isArray(ch))throw new Error('changes ontbreekt');let n=0;const ks=[];
+   for(const c of ch.slice(0,150)){if(!c||!/^\d{4}-\d\d-\d\d$/.test(c.date)||!SH[c.shift])continue;if(c.shift==='?')delete S.sched[c.date];else S.sched[c.date]=c.shift;n++;ks.push(c.date)}
+   save();ks.sort();return{aangepast:n,waarschuwingen:ks.length?analyze(S.sched,ks[0],ks[ks.length-1]).slice(0,15).map(i=>i.k+': '+i.m):[]}}},
+ {name:'best_shift',description:'Geeft de gezondste dienst voor een datum (JJJJ-MM-DD) op basis van het rooster eromheen, met uitleg.',
+  inputSchema:{type:'object',properties:{date:{type:'string'}},required:['date']},
+  execute(inp){const d=inp&&inp.date;if(!/^\d{4}-\d\d-\d\d$/.test(d||''))throw new Error('datum als JJJJ-MM-DD');const b=best(d);return{beste:b.all[0].c,uitleg:b.why,opties:b.all.map(x=>({dienst:x.c,strafpunten:Math.round(x.pen*10)/10}))}}},
+ {name:'save_body',description:'Sla lichaamsgegevens of doel van de gebruiker op. Alleen meegeven wat bekend is.',inputSchema:{type:'object',properties:{age:{type:'number'},height:{type:'number',description:'cm'},weight:{type:'number',description:'kg'},goal:{type:'string'},exp:{type:'string',description:'trainingservaring'}}},
+  execute(i){const B=S.train.body;for(const f of['age','height','weight'])if(+i[f]>0)B[f]=+i[f];if(i.goal)B.goal=String(i.goal).slice(0,200);if(i.exp)B.exp=String(i.exp).slice(0,120);save();return{opgeslagen:true}}},
+ {name:'log_watch',description:'Sla gegevens van het horloge (Zepp) op. date JJJJ-MM-DD.',inputSchema:{type:'object',properties:{date:{type:'string'},sleep_hours:{type:'number'},deep_sleep_min:{type:'number'},resting_hr:{type:'number'},hrv:{type:'number'},steps:{type:'number'},pai:{type:'number'},weight:{type:'number'},note:{type:'string'}},required:['date']},
+  execute(i){if(!/^\d{4}-\d\d-\d\d$/.test(i.date||''))throw new Error('datum JJJJ-MM-DD');const w={date:i.date};for(const f of['sleep_hours','deep_sleep_min','resting_hr','hrv','steps','pai','weight'])if(+i[f]>0)w[f]=+i[f];if(i.note)w.note=String(i.note).slice(0,120);
+   const B=S.train.body;B.watch=[w,...B.watch.filter(x=>x.date!==w.date)].sort((a,b)=>a.date<b.date?1:-1).slice(0,30);if(w.weight)B.weight=w.weight;save();return{opgeslagen:true}}},
+ {name:'log_activity',description:'Leg een gedane sport of activiteit vast (bijv. boulderen, MMA, hardlopen). date JJJJ-MM-DD, minutes in minuten, intensity licht|matig|zwaar.',
+  inputSchema:{type:'object',properties:{date:{type:'string'},sport:{type:'string'},minutes:{type:'number'},intensity:{type:'string',enum:['licht','matig','zwaar']},note:{type:'string'}},required:['date','sport']},
+  execute(i){if(!/^\d{4}-\d\d-\d\d$/.test(i.date||''))throw new Error('datum JJJJ-MM-DD');S.train.acts.push({d:i.date,s:String(i.sport).slice(0,40),m:Math.max(0,Math.min(600,+i.minutes||0)),i:INT.includes(i.intensity)?i.intensity:'matig',n:String(i.note||'').slice(0,120)});S.train.acts.sort((a,b)=>a.d<b.d?1:-1);S.train.acts=S.train.acts.slice(0,200);save();return{opgeslagen:true}}},
+ {name:'remember',description:'Onthoud een blijvend feit over de gebruiker (doel, blessure, oefening die hij mijdt, voedingsvoorkeur, reactie op diensten). Kort en feitelijk.',
+  inputSchema:{type:'object',properties:{fact:{type:'string'}},required:['fact']},
+  execute(inp){const f=String(inp&&inp.fact||'').trim().slice(0,200);if(!f)throw new Error('fact ontbreekt');if(!S.train.notes.includes(f)){S.train.notes.push(f);S.train.notes=S.train.notes.slice(-40);save()}return{opgeslagen:true}}},
+ {name:'save_training_schema',description:'Sla het trainingsschema van de gebruiker op als overzichtelijke platte tekst.',
+  inputSchema:{type:'object',properties:{text:{type:'string'}},required:['text']},
+  execute(inp){S.train.schema=String(inp&&inp.text||'').slice(0,6000);save();return{opgeslagen:true}}},
+ {name:'hevy',description:'Roep een Hevy-tool aan (workout-app). get_user_workouts en get_user_routines vragen input {page, pageSize} (max 10).',
+  inputSchema:{type:'object',properties:{tool:{type:'string',enum:['get_user_workouts','get_user_routines','get_user_preferences']},input:{type:'object'}},required:['tool']},
+  async execute(inp){if(!MCP)throw new Error('Hevy is niet gekoppeld');const r=await callHevy(inp.tool,inp.input||{});return JSON.stringify(inp.tool==='get_user_workouts'?compact(r):unwrap(r)).slice(0,12000)}}];
+
+TOOLS.push({name:'schedule_stats',description:'Berekent met de app-logica (niet schatten!) uren, rust, herstelscore en vrije weekenden. Geef from en to (JJJJ-MM-DD) of period (bijv. 2027-P02). Gebruik dit altijd voor vragen over uren, rust of herstel.',
+  inputSchema:{type:'object',properties:{from:{type:'string'},to:{type:'string'},period:{type:'string'}}},
+  execute(i){let from=i.from,to=i.to,per=null;
+    if(i.period){const m=/^(\d{4})-P(\d{1,2})$/.exec(i.period);if(!m)throw new Error('period als JJJJ-Pnn');per=periodOf(K(add(w1(+m[1]),(+m[2]-1)*28)));from=per.start;to=per.end}
+    if(!/^\d{4}-\d\d-\d\d$/.test(from||'')||!/^\d{4}-\d\d-\d\d$/.test(to||''))throw new Error('from/to als JJJJ-MM-DD');
+    const ds=[];for(let k=from;k<=to&&ds.length<120;k=addK(k,1))ds.push(k);if(!per)per=periodOf(from);
+    const wk=[...new Set(ds.map(k=>K(mon(P(k)))))].map(mk=>({week:isoW(P(mk)),van:mk,uren:Math.round(weekH(mk)*10)/10,herstelscore:score(mk)}));
+    return{van:from,tot:to,uren_totaal:Math.round(ds.reduce((a,k)=>a+hrsK(k),0)*10)/10,periode:per.key,periode_doel:pTarget(per),periode_gepland:Math.round(pHours(per)*10)/10,vrije_weekenden:freeWeekends(per),
+      diensten:{V:ds.filter(k=>g(k)==='V').length,L:ds.filter(k=>g(k)==='L').length,N:ds.filter(k=>g(k)==='N').length,vrij:ds.filter(k=>g(k)==='X').length,open:ds.filter(k=>g(k)==='?').length},
+      weken:wk,waarschuwingen:analyze(S.sched,from,to).slice(0,20).map(x=>x.k+': '+x.m)}}});
+let bodyOpen=false,MCP=null,hevyErr='',hevyBusy=false,planBusy=false,schemaBusy=false;
+try{window.claude?.use?.('mcp').then(m=>{MCP=m;render()}).catch(()=>{})}catch(e){}
+async function callMcp(sv,tool,input){if(typeof MCP.callTool==='function'){const r=await MCP.callTool(sv,tool,input);return r&&'payload'in r?r.payload:r}const x=await MCP.server(sv);return await x[tool](input)}
+TOOLS.push({name:'calendar',description:'Roep een Google Agenda-tool aan: list_calendars, list_events of search_events.',
+  inputSchema:{type:'object',properties:{tool:{type:'string',enum:['list_calendars','list_events','search_events']},input:{type:'object'}},required:['tool']},
+  async execute(i){if(!MCP)throw new Error('Google Agenda is niet gekoppeld');return JSON.stringify(unwrap(await callMcp('Google Calendar',i.tool,i.input||{}))).slice(0,15000)}});
+
+let calBusy=false;
+async function calSync(auto){
+  if(!MCP||calBusy)return;calBusy=true;if(!auto)render();
+  const snap=JSON.stringify(S.sched),from=addK(today,-7),to=addK(today,180);
+  const kws=(S.cal.kw||'dienst, vroeg, laat, nacht').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+  try{
+    let evs=[],tok;
+    for(let p=0;p<6;p++){
+      const inp={startTime:from+'T00:00:00',endTime:to+'T00:00:00',orderBy:'startTime',pageSize:250};
+      if(tok)inp.pageToken=tok;
+      const r=unwrap(await callMcp('Google Calendar','list_events',inp));
+      evs=evs.concat((r&&r.events)||[]);tok=r&&r.nextPageToken;if(!tok)break;
+    }
+    const found={},pev={};
+    const addEv=(d,a,b,n)=>{(pev[d]=pev[d]||[]).push({a,b,n:String(n||'Afspraak').replace(/\s+/g,' ').trim().slice(0,32)})};
+    for(const e of evs){
+      if(e.status==='cancelled')continue;
+      const sm0=String(e.summary||'').trim(),txt0=(sm0+' '+(e.description||'')).toLowerCase(),isShift0=kws.some(w=>txt0.includes(w))||/^[vln]$/i.test(sm0);
+      // eigen afspraken (geen dienst) bewaren, zodat de planner er rekening mee houdt
+      if(e.start&&e.start.date&&!e.start.dateTime){if(!isShift0){let d=e.start.date;const end=e.end&&e.end.date||addK(d,1);for(let i=0;i<14&&d<end;i++,d=addK(d,1))addEv(d,null,null,sm0)}continue}
+      const a=e.start&&e.start.dateTime,b=e.end&&e.end.dateTime;if(!a||!b)continue;
+      const h=(Date.parse(b)-Date.parse(a))/36e5;
+      if(!isShift0){addEv(a.slice(0,10),a.slice(11,16),b.slice(0,10)===a.slice(0,10)?b.slice(11,16):'23:59',sm0);continue}
+      if(h<4||h>14)continue;
+      const sm=sm0,txt=txt0;
+      const d=a.slice(0,10),t1=a.slice(11,16),t2=b.slice(11,16),m=toMin(t1);
+      const c=/nacht/i.test(txt)||/^n$/i.test(sm)||m>=19*60||m<5*60?'N':(/vroeg/i.test(txt)||/^v$/i.test(sm)||m<11*60?'V':'L');
+      found[d]={c,t:[t1,t2],n:sm.slice(0,28)};
+    }
+    const oldCev=S.cev||{},ks=Object.keys(found).sort();S.ct=S.ct||{};S.cn=S.cn||{};S.cev=found;S.pev=pev;
+    if(ks.length){
+      const last=ks[ks.length-1];
+      for(let k=from;k<=last;k=addK(k,1)){
+        const f=found[k];
+        if(f){S.sched[k]=f.c;S.ct[k]=f.t;S.cn[k]=f.n}
+        else if(oldCev[k]||!S.sched[k]||k<today){S.sched[k]='X';delete S.ct[k];delete S.cn[k]}
+      }
+      S.cal.msg=`${ks.length} diensten overgenomen t/m ${dl(last)}.`;
+    }else S.cal.msg='Geen matchende diensten gevonden in je agenda.';
+  }catch(e){S.cal.msg='Synchroniseren mislukt'+(e&&e.message?': '+e.message:'.')}
+  S.cal.at=Date.now();if(JSON.stringify(S.sched)!==snap&&!auto)undo=snap;calBusy=false;save();render();
+}
+function vCal(){return`<section class="p-3 rounded-xl bg-bg border border-line"><div class="flex items-center justify-between gap-2"><div><h2 class="font-semibold">Google Agenda</h2><p class="text-xs text-mut">${S.cal.at?'Laatst: '+new Date(S.cal.at).toLocaleString('nl-NL',{dateStyle:'short',timeStyle:'short'}):'Nog niet gesynchroniseerd'}</p></div>
+  ${MCP?`<button class="btn" data-act="cal" ${calBusy?'disabled':''}>${calBusy?'Bezig':'Synchroniseer'}</button>`:''}</div>
+  ${MCP?`${S.cal.msg?`<p class="text-sm text-slate-300 mt-2">${esc(S.cal.msg)}</p>`:''}<label class="block text-xs text-mut mt-3">Herken diensten op zoekwoorden (kommagescheiden)<input class="mt-1 text-sm" data-kw="1" value="${esc(S.cal.kw)}"></label><label class="flex items-center gap-2 mt-3 text-sm"><input type="checkbox" data-act="calauto" class="w-5 h-5" ${S.cal.auto?'checked':''} style="width:20px">Automatisch bijwerken bij openen</label>${undo?'<button class="btn mt-3 w-full" data-act="undo">Laatste wijziging ongedaan maken</button>':''}`:'<p class="text-sm text-mut mt-2">Koppel Google Agenda bij Connectors in je Claude-instellingen.</p>'}</section>`}
+setTimeout(()=>{if(S.cal.auto&&Date.now()-S.cal.at>15*6e4)calSync(true)},3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.cal.auto&&Date.now()-S.cal.at>15*6e4)calSync(true)});
+
+async function callHevy(tool,input){if(typeof MCP.callTool==='function'){const r=await MCP.callTool('Hevy',tool,input);return r&&'payload'in r?r.payload:r}
+  const sv=await MCP.server('Hevy');return await sv[tool](input)}
+function unwrap(p){if(p&&!Array.isArray(p)&&Array.isArray(p.content))p=p.content;if(Array.isArray(p)&&p[0]&&p[0].type==='text')p=p.map(x=>x.text).join('');if(typeof p==='string'){try{p=JSON.parse(p)}catch(e){}}return p}
+function compact(p){p=unwrap(p);const a=Array.isArray(p)?p:p&&(p.workouts||p.data)||[];if(!Array.isArray(a))return[];
+  return a.map(w=>({d:String(w.start_time||w.date||'').slice(0,10),t:String(w.title||'Workout'),x:(w.exercises||[]).map(e=>{const ss=(e.sets||[]).filter(s=>s.type!=='warmup'),top=ss.reduce((m,s)=>(s.weight_kg||0)>((m&&m.weight_kg)||0)?s:m,null),min=Math.round(ss.reduce((a,s)=>a+(s.duration_seconds||0),0)/60);
+    return e.title+' '+ss.length+'x'+(top?' top '+top.weight_kg+'kg×'+top.reps:min?' '+min+' min':'')})}))}
+const workoutsOf=h=>Array.isArray(h&&h.list)?h.list:[];
+async function hevySync(){if(!MCP||hevyBusy)return;hevyBusy=true;hevyErr='';render();
+  try{let list=compact(await callHevy('get_user_workouts',{page:1,pageSize:10}));try{list=list.concat(compact(await callHevy('get_user_workouts',{page:2,pageSize:10})))}catch(e){}
+    S.train.hevy={at:Date.now(),list};save();toast(list.length+' workouts opgehaald')}
+  catch(e){const c=e&&e.code||'';hevyErr=/not_connected|not_granted|authz|denied/.test(c)?'Hevy is nog niet gekoppeld in Claude Connectors.':'Ophalen mislukt'+(e&&e.message?': '+e.message:'.')}
+  hevyBusy=false;render()}
+
+async function loadScript(u){await new Promise((ok,no)=>{const x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=no;document.head.append(x)})}
+async function readPdf(f){const V='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';if(!window.pdfjsLib)await loadScript(V+'pdf.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc=V+'pdf.worker.min.js';const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let text='';const pics=[];
+  for(let i=1;i<=Math.min(doc.numPages,120);i++){const pg=await doc.getPage(i);text+=(await pg.getTextContent()).items.map(x=>x.str).join(' ')+'\n'}
+  if(text.trim().length<60)for(let i=1;i<=Math.min(doc.numPages,3);i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1.6}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;pics.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}
+  return{text,pics}}
+async function importSchema(f){if(schemaBusy)return;schemaBusy=true;render();
+  try{let text='',pics=[];if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){({text,pics}=await readPdf(f))}else pics=[await shrink(f)];
+    if(AI){const opts={cache:false};if(pics.length&&canImg)opts.images=pics.slice(0,3);
+      const r=await AI('Zet dit trainingsschema om naar overzichtelijke platte tekst in het Nederlands: per dag of training de oefeningen met sets x herhalingen en gewicht. Geen inleiding, geen markdown-tekens.\n\n'+(text?'Tekst:\n'+text.replace(/\s+/g,' ').slice(0,45000):'Zie de afbeelding(en).'),opts);S.train.schema=(r.text||'').slice(0,6000)}
+    else S.train.schema=text.slice(0,6000);save();toast('Schema opgeslagen')}
+  catch(e){toast('Bestand lezen mislukt')}
+  schemaBusy=false;render()}
+
+const ML_={rust:'Rust',licht:'Licht',matig:'Matig',zwaar:'Zwaar'};
+const HEAVY=/upper|lower|push|pull|kracht|leg|full|interval|4×4|4x4|boulder|sprint/i;
+function planDay(k){const T=S.train;if(!T||!T.plan||planBusy||!/^##/m.test(T.plan.text))return null;
+  const b=T.plan.text.split(/^##/m).map(x=>x.trim()).find(x=>x.startsWith(k));if(!b)return null;
+  const ls=b.split('\n').map(x=>x.trim()).filter(Boolean);let type=(ls[0].split('|')[1]||'').trim(),rest=/rust/i.test(type),ex=ls.filter(x=>x[0]==='-').map(x=>x.slice(1).split('|').map(y=>(y||'').trim())),why=(ls.find(x=>x[0]==='?')||'').slice(1).trim();
+  const sl=slotFor(k);if(sl.m==='rust'){rest=true;ex=[];why='Rust: '+sl.why+'.'}
+  else if(sl.m==='licht'&&!rest&&HEAVY.test(type+' '+ex.map(e=>e[0]).join(' '))){type='Lichte beweging';ex=[['Wandelen in daglicht','30 min','rustig'],['Mobiliteit heupen en rug','10 min','']];why='Alleen licht: '+sl.why+'.'}
+  return{type:rest?'Rustdag':type,rest,ex,why,sl}}
+/* ---------- trainingsweek-indeling: welke sessie op welke dag (harde logica) ---------- */
+const splitList=()=>String((S.train&&S.train.split)||'Upper, Lower, Push, Boulderen').split(',').map(x=>x.trim()).filter(Boolean).slice(0,6);
+const perWeek=()=>S.train&&S.train.perWeek?S.train.perWeek:4;
+const cardioWeek=()=>S.train&&S.train.cardio!=null?S.train.cardio:1;
+const grp=n=>/lower|leg|been/i.test(n)?['legs']:/upper/i.test(n)?['push','pull']:/push|borst|chest/i.test(n)?['push']:/pull|boulder|rug|back/i.test(n)?['pull']:/arm/i.test(n)?['arms','push','pull']:/cardio|loop|run|fiets/i.test(n)?[]:['other'];
+function assignWeek(start){const ds=days(start,7),sl=ds.map(slotFor),ses=splitList().slice(0,perWeek());
+  const ok=(i,n)=>sl[i].m==='zwaar'||(sl[i].m==='matig'&&/boulder|cardio/i.test(n));
+  let best=null,bv=-1e9;const n=ses.length;
+  const rec=(si,used,map)=>{if(si===n){let v=0;const placed=map.filter(x=>x>=0);
+      v+=placed.length*100;
+      map.forEach((d,i)=>{if(d<0)return;if(sl[d].m==='zwaar')v+=6;if(/boulder/i.test(ses[i])&&(wd(ds[d])===2||wd(ds[d])===3))v+=4;
+        map.forEach((d2,j)=>{if(j<=i||d2<0)return;const gap=Math.abs(d2-d),ov=grp(ses[i]).some(x=>grp(ses[j]).includes(x));if(ov&&gap<2)v-=40;if(gap===0)v-=999})});
+      const sorted=placed.slice().sort((a,b)=>a-b);for(let k=1;k<sorted.length;k++)if(sorted[k]-sorted[k-1]===1&&k>=2&&sorted[k-1]-sorted[k-2]===1)v-=10;
+      if(v>bv){bv=v;best=map.slice()}return}
+    for(let d=-1;d<7;d++){if(d>=0&&(used.has(d)||!ok(d,ses[si])))continue;if(d>=0)used.add(d);map[si]=d;rec(si+1,used,map);if(d>=0)used.delete(d)}};
+  rec(0,new Set(),Array(n).fill(-1));
+  const out=ds.map((k,i)=>({k,sl:sl[i],s:null}));(best||[]).forEach((d,i)=>{if(d>=0)out[d].s=ses[i]});
+  let c=cardioWeek();for(const o of out){if(c<=0)break;if(!o.s&&(o.sl.m==='matig'||o.sl.m==='zwaar')){o.s='Cardio (zone 2)';c--}}
+  const missing=ses.filter((x,i)=>!best||best[i]<0);
+  return{out,missing}}
+function planStart(){const n=new Date();return n.getHours()>=18?addK(today,1):today}
+
+async function makePlan(){
+  if(!AI||planBusy)return;planBusy=true;const oldPlan=S.train.plan;S.train.plan=null;render();
+  const el=$('plan');if(el){el.className='mt-4 p-4 rounded-2xl bg-bg border border-line text-sm text-slate-300';el.textContent='Je rooster, Hevy-historie en herstel worden geanalyseerd…'}
+  try{
+    const r=await AI([{role:'user',content:context()+`\n\nDe app heeft de week al ingedeeld met harde regels (diensten, rust, 48 uur tussen dezelfde spiergroepen, ${perWeek()} trainingen per week: ${splitList().slice(0,perWeek()).join(', ')}). Neem deze indeling EXACT over, verander geen dagen of sessienamen en vul alleen de oefeningen in:\n${(w=>w.out.map(o=>o.k+' ('+DL[wd(o.k)]+') | '+(o.s?o.s+' | venster '+o.sl.a+'–'+o.sl.b+' | max '+o.sl.m:'Rust ('+(o.sl.why||'herstel')+')')).join('\n')+(w.missing.length?'\nPast niet deze week: '+w.missing.join(', ')+' (te weinig geschikte momenten door diensten). Noem dat in de weekuitleg.':''))(assignWeek(planStart()))}
+Boulderen vervangt de Pull-dag: geef daar alleen '- Boulderen | 60–90 min | rustig opbouwen' plus eventueel 1 korte core-oefening. Cardio-dagen: zone 2, 30–45 min.
+
+Strikte regels:
+1. Respecteer de maximale intensiteit per dag exact: RUST = Rustdag; licht = max 40 min wandelen/mobiliteit; matig = zone-2 cardio (30–45 min) of lichte techniek; zwaar = krachttraining of intensieve cardio.
+2. Houd strikt rekening met de 48-uurs herstelregel en wat er in mijn Hevy-workouts (incl. datums!) en gelogde activiteiten staat. Plan geen spiergroep die in de afgelopen 48 uur zwaar is belast.
+3. Volg uitsluitend mijn eigen trainingsschema ("Trainingsschema van de gebruiker"), mijn Hevy-routines en mijn opgeslagen notities/beperkingen. Verzin geen eigen oefeningen die ik mijd.
+4. Slaap en ploegendienst-herstel gaan altijd voor training.
+
+Gebruik PRECIES dit formaat zonder enige andere tekst:
+> <weekuitleg: 2 korte zinnen waarom deze verdeling past bij mijn diensten en recente workouts>
+% <cardio-keuze: 1 korte zin over cardio in deze week>
+## <JJJJ-MM-DD> | <korte naam van de sessie of Rust>
+- <oefening> | <sets×herhalingen of duur> | <gewicht of tempo>
+? <korte onderbouwing van 1 zin>
+! <optioneel: 1 korte tip van max 10 woorden>
+Bij een rustdag alleen de ##-regel en de ?-regel.`}],
+    {tools:TOOLS,cache:false,onText:({text})=>{const n=(text.match(/^##/gm)||[]).length,el=$('plan');if(el){el.className='mt-4 p-4 rounded-2xl bg-bg border border-line text-sm text-slate-300';el.textContent=n?`Trainingsweek opbouwen… dag ${Math.min(n,7)} van 7`:'Rooster en herstel analyseren…'}}});
+    S.train.plan={at:Date.now(),text:r.text||''};
+  }catch(e){S.train.plan=oldPlan;toast(e&&e.code==='rate_limited'?'Even te veel vragen. Probeer het zo opnieuw.':'Plan maken mislukt. Probeer opnieuw.')}
+  planBusy=false;save();render();
+}
+
+const EX=[
+ ['Zwaar: vóór een late dienst of op een vrije dag','#22c55e','Krachttraining volgens je eigen split, of hardlopen: 6×400 m interval met 90 s rust.'],
+ ['Matig: na een vroege dienst','#f59e0b','Duurloop 30–40 min in zone 2 of lichte techniektraining. Bij morgen weer vroeg: uiterlijk 18:00 klaar.'],
+ ['Licht: tussen nachtdiensten','#a78bfa','Wandelen 30 min in daglicht · rustig fietsen 20 min · mobiliteit heupen/bovenrug.'],
+ ['Herstel: dag na je nachtblok','#818cf8','Actieve rust 30–45 min wandelen · foamrollen. Geen zware kracht.']];
+
+function vActs(){const own=!SPORTS.slice(0,-1).includes(AF.sport);
+  return`<section class="card"><h2 class="text-lg font-bold">Activiteit toevoegen</h2><p class="text-sm text-mut mt-1">Boulderen, MMA of hardlopen. De app verlaagt daarna automatisch je belasting voor 48 uur.</p>
+  <div class="flex flex-wrap gap-2 mt-3">${SPORTS.map(x=>`<button data-act="af" data-f="sport" data-v="${x}" class="px-3.5 py-2 rounded-full text-sm border ${AF.sport===x||(x==='Anders'&&own)?'bg-white text-black border-white':'bg-bg border-line'}">${x}</button>`).join('')}</div>
+  ${own?`<input class="mt-2" data-af="other" placeholder="Welke sport?" value="${esc(AF.other)}">`:''}
+  <div class="grid grid-cols-2 gap-2 mt-3 text-sm"><label class="text-mut">Datum<input type="date" data-af="date" value="${AF.date}"></label><label class="text-mut">Duur (min)<input type="number" min="5" max="600" step="5" data-af="min" value="${AF.min}"></label></div>
+  <div class="grid grid-cols-3 gap-2 mt-3">${INT.map(x=>`<button data-act="af" data-f="int" data-v="${x}" class="h-11 rounded-xl text-sm font-semibold border ${AF.int===x?'bg-white text-black border-white':'bg-bg border-line'}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>
+  <input class="mt-3" data-af="note" placeholder="Notitie (optioneel)" value="${esc(AF.note)}">
+  <button class="btn pri w-full mt-3" data-act="addact">Opslaan</button>
+  <ul id="acts" class="grid gap-2 mt-4"></ul></section>`}
+
+function vBody(){const B=S.train.body,w=B.watch||[];
+  return`<section class="card"><h2 class="text-lg font-bold">Mijn lichaam en doel</h2>
+  <div class="grid grid-cols-3 gap-2 mt-3 text-sm">${[['age','Leeftijd','jaar'],['height','Lengte','cm'],['weight','Gewicht','kg']].map(([f,l,u])=>`<label class="text-mut">${l}<input type="number" inputmode="decimal" data-b="${f}" value="${esc(B[f]||'')}" placeholder="${u}"></label>`).join('')}</div>
+  <label class="block text-sm text-mut mt-3">Doel<input data-b="goal" value="${esc(B.goal||'')}"></label>
+  <label class="block text-sm text-mut mt-3">Trainingservaring<input data-b="exp" value="${esc(B.exp||'')}" placeholder="Bijv. 3 jaar krachttraining"></label>
+  <h3 class="font-semibold mt-5">Horloge (Zepp)</h3><p class="text-sm text-mut mt-1">Screenshot van je slaap in Zepp. Bij &lt;6 uur slaap past de app je training aan.</p>
+  ${AI&&canImg?'<label class="btn pri w-full mt-3 grid place-items-center cursor-pointer">Zepp-screenshot toevoegen<input id="zepp" type="file" accept="image/*" class="sr-only"></label>':''}
+  <ul class="grid gap-1 mt-3 text-sm">${w.slice(0,5).map(x=>`<li class="flex justify-between gap-2 py-1 border-t border-line"><span class="text-mut">${dl(x.date)}</span><span class="text-right">${[x.sleep_hours&&num(x.sleep_hours)+' u slaap',x.resting_hr&&x.resting_hr+' rust-hs',x.hrv&&'HRV '+x.hrv,x.steps&&x.steps+' stappen'].filter(Boolean).join(' · ')||esc(x.note||'')}</span></li>`).join('')}</ul></section>`}
+
+function vTrain(){
+  const T=S.train;
+  const subNav=`<div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-card border border-line mb-3">
+    <button class="py-2 rounded-xl text-xs font-bold ${trainSub==='week'?'bg-white text-black':'text-mut'}" data-act="tsub" data-sub="week">Weekplan</button>
+    <button class="py-2 rounded-xl text-xs font-bold ${trainSub==='log'?'bg-white text-black':'text-mut'}" data-act="tsub" data-sub="log">Loggen & Hevy</button>
+    <button class="py-2 rounded-xl text-xs font-bold ${trainSub==='profiel'?'bg-white text-black':'text-mut'}" data-act="tsub" data-sub="profiel">Profiel & Schema</button>
+  </div>`;
+
+  if(trainSub==='week'){
+    return subNav+`<section class="card"><div class="flex items-center justify-between gap-2"><h2 class="text-lg font-bold">Mijn trainingsweek</h2>${AI?`<button class="btn pri" data-act="plan" ${planBusy?'disabled':''}>${planBusy?'Bezig…':T.plan?'Vernieuw':'Maak plan'}</button>`:''}</div>
+    <p class="text-sm text-mut mt-1">${AI?'Afgestemd op je diensten, slaap en je laatste Hevy-workouts.':'Open de app via Claude om een plan te genereren.'}</p>
+    <details class="mt-3 rounded-xl bg-bg border border-line p-3"><summary class="text-sm font-semibold cursor-pointer flex items-center justify-between"><span>Mijn week: ${perWeek()}× trainen · ${cardioWeek()}× cardio</span><span class="text-xs text-sky-300">Wijzig ▾</span></summary>
+      <div class="flex items-center justify-between gap-3 mt-3"><span class="text-sm">Trainingen per week</span><div class="flex items-center gap-1"><button class="ib" data-act="tw" data-f="perWeek" data-d="-1" aria-label="Minder">−</button><b class="w-6 text-center tabular-nums">${perWeek()}</b><button class="ib" data-act="tw" data-f="perWeek" data-d="1" aria-label="Meer">+</button></div></div>
+      <div class="flex items-center justify-between gap-3 mt-2"><span class="text-sm">Extra cardio per week</span><div class="flex items-center gap-1"><button class="ib" data-act="tw" data-f="cardio" data-d="-1" aria-label="Minder">−</button><b class="w-6 text-center tabular-nums">${cardioWeek()}</b><button class="ib" data-act="tw" data-f="cardio" data-d="1" aria-label="Meer">+</button></div></div>
+      <label class="block text-sm text-mut mt-2">Volgorde van je trainingen<input data-split="1" value="${esc((S.train&&S.train.split)||'Upper, Lower, Push, Boulderen')}"></label>
+      <p class="text-xs text-mut mt-2">De app kiest zelf de dagen: alleen op momenten waarop zwaar trainen past bij je diensten, en nooit twee dagen achter elkaar dezelfde spiergroepen. Daarna vul je met Vernieuw de oefeningen in.</p></details>
+    <div id="plan" class="text-sm whitespace-pre-wrap mt-3"></div></section>
+    <details class="card mt-3"><summary class="font-semibold cursor-pointer flex items-center justify-between"><span>Richtlijnen per diensttype</span><span class="text-xs text-sky-300">Bekijk</span></summary><div class="grid gap-2 mt-3">${EX.map(([t,c,x])=>`<div class="p-3 rounded-xl bg-bg border border-line"><span class="chip" style="--c:${c}">${t}</span><p class="text-sm mt-2 text-slate-300">${x}</p></div>`).join('')}</div></details>`;
+  }
+  if(trainSub==='log'){
+    return subNav+vActs()+`<section class="card mt-3"><div class="flex items-center justify-between gap-2"><h2 class="font-semibold">Hevy Workouts</h2>${MCP?`<button class="btn" data-act="hevy" ${hevyBusy?'disabled':''}>${hevyBusy?'Bezig':'Ophalen'}</button>`:''}</div>
+    <p class="text-sm text-mut mt-1">${MCP?(T.hevy?'Bijgewerkt: '+new Date(T.hevy.at).toLocaleString('nl-NL',{dateStyle:'short',timeStyle:'short'}):'Haal je laatste workouts op zodat de coach rekening houdt met je spierherstel.'):'Koppel Hevy bij Connectors in je Claude-instellingen.'}</p>
+    ${hevyErr?`<p class="iss mt-2">${hevyErr}</p>`:''}<ul id="hevylist" class="grid gap-1 mt-3 text-sm"></ul></section>`;
+  }
+  return subNav+vBody()+`<section class="card mt-3"><div class="flex items-center justify-between gap-2"><h2 class="font-semibold">Mijn trainingsschema</h2><label class="btn grid place-items-center cursor-pointer">${schemaBusy?'Lezen…':'PDF / foto'}<input id="schemafile" type="file" accept="application/pdf,image/*" class="sr-only"></label></div>
+  <p class="text-sm text-mut mt-1">Dit schema gebruikt de coach als basis voor je weekplan.</p>
+  <textarea id="schema" rows="6" class="mt-2 text-sm" placeholder="Bijv. Dag 1 Upper: incline bench 4×8, lat pulldown 4×10 …"></textarea><button class="btn mt-2" data-act="saveschema">Schema bewaren</button></section>
+  <section class="card mt-3"><h2 class="font-semibold">Voorkeuren & aandachtspunten</h2><p class="text-sm text-mut mt-1">Vaste regels die de coach altijd moet meenemen (bijv. blessures, oefeningen die je niet doet, vaste sportdagen).</p>
+  <ul id="notes" class="grid gap-2 mt-3"></ul><div class="flex gap-2 mt-3"><input id="newnote" placeholder="Bijv. geen squats/deadlifts i.v.m. onderrug"><button class="btn" data-act="addnote">Voeg toe</button></div></section>`;
+}
+
+function fillTrain(){
+  const T=S.train;
+  if($('acts'))$('acts').replaceChildren(...T.acts.slice(0,10).map((a,i)=>{const li=document.createElement('li');li.className='flex items-center gap-3 p-2 pl-3 rounded-xl bg-bg border border-line text-sm';const t=document.createElement('div');t.className='flex-1';const b=document.createElement('b');b.textContent=a.s;const m=document.createElement('div');m.className='text-mut';m.textContent=dl(a.d)+' · '+a.m+' min · '+a.i+(a.n?' · '+a.n:'');t.append(b,m);const x=document.createElement('button');x.className='btn w-11 px-0';x.dataset.act='delact';x.dataset.i=i;x.setAttribute('aria-label','Wissen');x.textContent='✕';li.append(t,x);return li}));
+  if($('schema'))$('schema').value=T.schema||'';
+  if($('notes'))$('notes').replaceChildren(...T.notes.map((n,i)=>{const li=document.createElement('li');li.className='flex items-center gap-2 p-2 pl-3 rounded-xl bg-bg border border-line text-sm';const t=document.createElement('span');t.className='flex-1';t.textContent=n;const x=document.createElement('button');x.className='btn w-11 px-0';x.dataset.act='delnote';x.dataset.i=i;x.setAttribute('aria-label','Wissen');x.textContent='✕';li.append(t,x);return li}));
+  if($('hevylist')){
+    const ws=workoutsOf(T.hevy).slice(0,8),hl=$('hevylist');
+    hl.replaceChildren(...ws.map(w=>{const li=document.createElement('li');li.className='flex gap-2 py-1 border-t border-line';const a=document.createElement('span');a.className='text-mut tabular-nums w-24 flex-none';a.textContent=String(w.d).slice(0,10);const b=document.createElement('span');b.textContent=w.t+' · '+w.x.length+' oef.';li.append(a,b);return li}));
+    if(T.hevy&&!ws.length){const li=document.createElement('li');li.className='text-mut';li.textContent='Geen workouts gevonden.';hl.append(li)}
+  }
+  const pl=$('plan');if(!pl)return;
+  pl.replaceChildren();pl.className='mt-3';
+  if(T.plan&&!planBusy&&/^##/m.test(T.plan.text)){pl.className='grid gap-2 mt-4';let first=true;
+    const sum=(T.plan.text.match(/^>\s*(.+)$/m)||[])[1],car=(T.plan.text.match(/^%\s*(.+)$/m)||[])[1];
+    if(sum||car){
+      const sc=document.createElement('details');sc.className='p-3.5 rounded-2xl border border-sky-400/30 bg-sky-400/10 text-sm text-sky-100';
+      const h=document.createElement('summary');h.className='font-semibold cursor-pointer flex items-center justify-between';h.innerHTML='<span>Waarom deze weekopbouw?</span><span>▾</span>';sc.append(h);
+      const wrap=document.createElement('div');wrap.className='mt-2 pt-2 border-t border-sky-400/20';
+      if(sum){const pp=document.createElement('p');pp.textContent=sum;wrap.append(pp)}
+      if(car){const pc=document.createElement('p');pc.className='mt-1.5';const bb=document.createElement('b');bb.textContent='Cardio: ';pc.append(bb,car);wrap.append(pc)}
+      sc.append(wrap);pl.append(sc);
+    }
+    T.plan.text.split(/^##/m).map(x=>x.trim()).filter(x=>x&&x[0]!=='>'&&x[0]!=='%').forEach(b=>{const ls=b.split('\n').map(x=>x.trim()).filter(Boolean),parts=ls[0].split('|').map(x=>(x||'').trim());
+      const iso=/^\d{4}-\d\d-\d\d$/.test(parts[0])?parts[0]:null;let type=iso?parts[1]||'':parts[2]||parts[1]||'',rest=/rust/i.test(type);
+      if(iso&&iso<today)return;
+      const c=iso?g(iso):(SH[(parts[1]||'').toUpperCase()]?(parts[1]||'').toUpperCase():'?');
+      const dayTxt=iso?(iso===today?'Vandaag':iso===addK(today,1)?'Morgen':DL[wd(iso)][0].toUpperCase()+DL[wd(iso)].slice(1)+' '+P(iso).getDate()+' '+MN[P(iso).getMonth()]):parts[0];
+      const sl=iso?slotFor(iso):null;let ex=ls.filter(x=>x[0]==='-'),tip=ls.find(x=>x[0]==='!'),at=sl&&sl.a?'@ '+sl.a+'–'+sl.b:ls.find(x=>x[0]==='@');
+      let why=ls.find(x=>x[0]==='?');
+      if(sl&&sl.m==='rust'&&!rest){rest=true;ex=[];tip=null;why='? Rust: '+sl.why+'.';at=null}
+      if(sl&&sl.m==='licht'&&!rest&&HEAVY.test(type+' '+ex.join(' '))){type='Lichte beweging';ex=['- Wandelen in daglicht | 30 min | rustig','- Mobiliteit heupen en rug | 10 min | '];tip=null;why='? Alleen licht: '+sl.why+'.'}
+      const d=document.createElement(ex.length||why?'details':'div');d.className='rounded-2xl bg-bg border border-line overflow-hidden';if(ex.length&&first){d.open=true;first=false}
+      const sm=document.createElement(ex.length||why?'summary':'div');sm.className='p-4 list-none'+(ex.length||why?' cursor-pointer':'');
+      const r1=document.createElement('div');r1.className='flex items-center justify-between gap-2';const dn=document.createElement('span');dn.className='text-xs font-semibold uppercase tracking-wide text-mut';dn.textContent=dayTxt;
+      const sp=document.createElement('span');sp.className='chip';sp.style.setProperty('--c',SH[c].c);sp.textContent=isW(c)?SH[c].n+' '+(iso?timesK(iso):''):c==='X'?'Vrij':'Open';r1.append(dn,sp);
+      const r2=document.createElement('div');r2.className='flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mt-1';const tt=document.createElement('span');tt.className=rest?'text-base font-semibold text-mut':'text-xl font-bold';tt.textContent=rest?'Rustdag':type;r2.append(tt);
+      if(at&&!rest){const tm=document.createElement('span');tm.className='text-sm tabular-nums text-sky-300 whitespace-nowrap';tm.textContent=at.slice(1).trim()+(sl&&sl.m?' · '+ML_[sl.m]:'');r2.append(tm)}
+      sm.append(r1,r2);d.append(sm);
+      if(ex.length){const ul=document.createElement('div');ul.className='px-4 pb-2';ex.forEach(x=>{const[n,sr,w]=x.slice(1).split('|').map(y=>(y||'').trim());const r=document.createElement('div');r.className='py-2 border-t border-line';
+        const a1=document.createElement('div');a1.className='text-[15px] font-medium';a1.textContent=n;const a2=document.createElement('div');a2.className='text-sm text-mut tabular-nums';a2.textContent=[sr,w].filter(Boolean).join(' · ');r.append(a1,a2);ul.append(r)});d.append(ul)}
+      if(why){const p=document.createElement('p');p.className='px-4 pb-3 text-sm text-slate-300';const bb=document.createElement('b');bb.textContent='Toelichting: ';p.append(bb,why.slice(1).trim());d.append(p)}
+      if(tip){const p=document.createElement('p');p.className='px-4 pb-4 text-sm text-sky-300';p.textContent=tip.slice(1).trim();d.append(p)}
+      pl.append(d)})}
+  else if(T.plan)pl.textContent=T.plan.text;
+}
+
+function trainingContext(){const T=S.train;let c='';const Bd=T.body||{};
+  c+=`\nLichaam en doel: ${[Bd.age&&Bd.age+' jaar',Bd.height&&Bd.height+' cm',Bd.weight&&Bd.weight+' kg',Bd.exp&&'ervaring: '+Bd.exp].filter(Boolean).join(', ')||'nog onbekend'}. Doel: ${Bd.goal||'onbekend'}.`;
+  if((Bd.watch||[]).length)c+='\nHorloge (Zepp) laatste dagen: '+Bd.watch.slice(0,7).map(w=>w.date+': '+Object.entries(w).filter(([k])=>k!=='date').map(([k,v])=>k+' '+v).join(', ')).join(' | ')+'.';
+  const ra=T.acts.filter(a=>a.d>=addK(today,-28));
+  if(ra.length)c+='\nGelogde sporten/activiteiten laatste 4 weken: '+ra.map(a=>a.d+' '+a.s+' '+a.m+' min '+a.i+(a.n?' ('+a.n+')':'')).join('; ')+'.';
+  if(T.notes.length)c+='\nPersoonlijke voorkeuren & regels van de gebruiker (STRIKT VOLGEN): '+T.notes.join(' | ')+'.';
+  const rc=chat.filter(m=>!m.err&&m.content&&m.content!=='Denkt na…').slice(-15);
+  if(rc.length)c+='\nRecent gesprek:\n'+rc.map(m=>(m.role==='user'?'Gebruiker: ':'Coach: ')+m.content.replace(/\s+/g,' ').slice(0,300)).join('\n');
+  if(T.schema)c+='\nTrainingsschema van de gebruiker:\n'+T.schema.slice(0,3000);
+  if(workoutsOf(T.hevy).length)c+='\nRecente Hevy-workouts (let op datums voor 48-uurs herstel!):\n'+workoutsOf(T.hevy).map(w=>w.d+' '+w.t+': '+w.x.join('; ')).join('\n').slice(0,6000);
+  if(T.plan&&!planBusy)c+='\nHuidig trainingsplan:\n'+T.plan.text.slice(0,1500);
+  return c+'\nSla nieuwe feiten of voorkeuren die de gebruiker noemt op met remember. Log sporten met log_activity. Zepp-screenshot of lichaamsgegevens: log_watch of save_body. Foto van een trainingsschema: save_training_schema. Diensten zetten: set_shifts. Uren, rust, herstelscore of vrije weekenden: ALTIJD eerst schedule_stats aanroepen en die getallen gebruiken, nooit zelf rekenen of schatten.'}
+
+function context(){const from=addK(today,-14),to=addK(today,70);
+  const list=Object.keys(S.sched).filter(k=>k>=from&&k<=to).sort().map(k=>k+' '+S.sched[k]+(S.ct&&S.ct[k]&&isW(S.sched[k])?' '+S.ct[k].join('-'):'')).join(', ')||'(leeg)';
+  return`Je bent de coach in de app Dienstcoach voor iemand met een contract van ${S.contract} u/week in onregelmatige diensten. Antwoord in het Nederlands, beknopt en helder (max ± 100 woorden tenzij om uitgebreide uitleg wordt gevraagd). Gebruik korte alinea's of bullets, geen lange lappen tekst.
+Richtlijnen ploegendiensten: vooruit roteren (V → L → N → vrij), minimaal 11 u rust tussen diensten, minimaal 46 u rust na 3+ nachten, max 5 nachten op rij, voorslapen vóór de eerste nacht, cafeïne-stop 4–5 u voor het slapen, 's nachts licht en eiwitrijk eten. Geen medisch advies.
+Diensttijden: V ${times('V')}, L ${times('L')}, N ${times('N')}; X = vrij, ? = open. Vandaag is ${dlong(today)} (${today}).
+Rooster ${from} t/m ${to}: ${list}.
+${(p=>`Huidige periode ${p.key} (${p.start} t/m ${p.end}): ${num(pHours(p))} van ${num(pTarget(p))} u gepland.`)(periodOf(today))} Eigen afspraken: ${Object.keys(S.pev||{}).filter(k=>k>=today&&k<=addK(today,60)).sort().slice(0,25).map(k=>k+' '+S.pev[k].map(x=>x.n+(x.a?' '+x.a:'')).join('/')).join('; ')||'geen'}. Roosterperiodes: 13 per jaar (P1 start op maandag van ISO-week 1, 4 weken, P13 de rest). Wens: ${S.prefs&&S.prefs.weekends!=null?S.prefs.weekends:2} vrije weekenden per periode, ${nightTarget()} nachtdiensten per periode en maximaal ${maxRow()} werkdagen op rij.`+trainingContext()}
+
+async function shrink(f){try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k|0;c.height=b.height*k|0;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||f),'image/jpeg',.85))}catch(e){return f}}
+async function send(q){q=(q??draft).trim();if(busy||!AI||(!q&&!img))return;
+  const pic=img,snap=JSON.stringify(S.sched),hist=chat.filter(m=>m.content&&!m.err).slice(-10).map(m=>({role:m.role,content:m.content}));
+  while(hist.length&&hist[0].role!=='user')hist.shift();
+  chat.push({role:'user',content:q||'Neem het rooster van deze foto over.',img:pic?URL.createObjectURL(pic):null});
+  const ans={role:'assistant',content:'Denkt na…'};chat.push(ans);draft='';img=null;busy=true;render();
+  try{const opts={tools:TOOLS,cache:false,onText:({text})=>{ans.content=text;renderLog()}};if(pic&&canImg)opts.images=[pic];
+    const r=await AI([...hist,{role:'user',content:context()+'\n\nBericht van de gebruiker: '+(q||'Neem het rooster van deze foto over in de app.')}],opts);ans.content=r.text||'(geen antwoord)'}
+  catch(e){ans.err=1;ans.content=e&&e.code==='not_granted'?'Geen toestemming.':e&&e.code==='rate_limited'?'Even te veel vragen. Probeer het zo opnieuw.':'Er ging iets mis. Probeer het opnieuw.'}
+  if(JSON.stringify(S.sched)!==snap)undo=snap;busy=false;save();saveChat();render()}
+
+function vCoach(){
+  if(!AI)return`<section class="card"><h2 class="font-semibold">Coach</h2><p class="text-sm text-mut mt-2">Open de app via claude.ai (ingelogd) om de AI-coach te gebruiken.</p></section>`;
+  const ex=['Neem mijn rooster over van deze foto','Vul mijn open dagen zo gezond mogelijk in','Wat kan ik het beste eten tijdens nachtdiensten?','Waarom is mijn herstelscore deze week laag?'];
+  return`<section class="card"><h2 class="text-lg font-bold">Vraag de coach</h2><p class="text-sm text-mut mt-1">Stel een vraag, upload een roosterfoto of leg je voorkeuren vast.</p>
+  ${chat.length?'':`<div class="flex flex-wrap gap-2 mt-4">${ex.map(q=>`<button class="px-3.5 py-2 rounded-full bg-bg border border-line text-sm text-slate-200 text-left hover:border-slate-500" data-act="ask" data-q="${q}">${q}</button>`).join('')}</div>`}
+  <div id="log" class="flex flex-col gap-3 mt-4"></div>
+  ${undo?'<button class="btn mt-3 w-full" data-act="undo">Wijzigingen van de coach ongedaan maken</button>':''}
+  ${chat.length&&!busy?'<button class="text-xs text-mut underline mt-3" data-act="newchat">Nieuw gesprek beginnen</button>':''}
+  ${img?'<p class="text-sm text-mut mt-3">Foto toegevoegd · <button class="underline" data-act="noimg">verwijderen</button></p>':''}
+  <div class="mt-4 flex items-end gap-1 p-1.5 rounded-2xl bg-bg border border-line focus-within:border-slate-500">
+   ${canImg?'<label class="w-11 h-11 flex-none grid place-items-center rounded-xl text-mut hover:bg-white/5 cursor-pointer" aria-label="Foto toevoegen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input id="file" type="file" accept="image/*" class="sr-only"></label>':''}
+   <textarea id="q" rows="1" class="flex-1 bg-transparent border-0 resize-none py-2.5 px-2 max-h-40" placeholder="Vraag iets aan je coach…"></textarea>
+   <button class="w-11 h-11 flex-none grid place-items-center rounded-xl ${busy?'bg-slate-600':'bg-sky-500'} text-white" data-act="send" aria-label="Versturen" ${busy?'disabled':''}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></section>`}
+
+function renderLog(){const l=$('log');if(!l)return;
+  l.replaceChildren(...chat.map(m=>{const d=document.createElement('div');d.className=m.role==='user'?'self-end ml-10 bg-sky-500/15 border border-sky-500/30 rounded-2xl p-3':'self-start mr-6 bg-bg border border-line rounded-2xl p-3';
+    if(m.img){const i=document.createElement('img');i.src=m.img;i.alt='Je foto';i.className='max-h-40 rounded-lg mb-2';d.append(i)}
+    const p=document.createElement('p');p.className='text-sm whitespace-pre-wrap';p.textContent=m.content;d.append(p);return d}));
+  if(l.lastChild)l.lastChild.scrollIntoView({block:'nearest'})}
+
+function render(){
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===S.tab));
+  const mk=K(mon(new Date()));$('hdr').textContent=`Deze week ${num(weekH(mk))}/${S.contract} u`;
+  $('app').innerHTML=S.tab==='rooster'?vRooster():S.tab==='advies'?vAdvies():S.tab==='coach'?vCoach():S.tab==='train'?vTrain():vPlan();
+  if(S.tab==='train')fillTrain();
+  if(S.tab==='coach'){renderLog();const q=$('q');if(q)q.value=draft}
+  if(S.tab==='advies'){const c=$('cur');if(c)c.scrollIntoView({inline:'center',block:'nearest'})}
+  if(!$('sheet').hidden&&!$('sheet').querySelector('[aria-label="Overnemen in InPlanning"]'))openSheet(S.sel)}
+
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2200)}
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Gekopieerd')}catch(e){setOpen=true;render();$('imp').value=txt;$('imp').select();toast('Kopiëren geblokkeerd: tekst staat in het vak')}}
+function exportTxt(){const mk=K(mon(P(S.anchor)));return days(mk,28).map(k=>`${dl(k)}  ${SH[g(k)].n}${isW(g(k))?' '+times(g(k)):''}`).join('\n')}
+function importData(txt){const o=JSON.parse(txt),sched={};
+  for(const[k,v]of Object.entries(o.sched||{}))if(/^\d{4}-\d\d-\d\d$/.test(k)&&SH[v])sched[k]=v;
+  const t=JSON.parse(JSON.stringify(DEF_T));for(const c of['V','L','N'])for(const i of[0,1]){const v=o.t?.[c]?.[i];if(/^\d\d:\d\d$/.test(v))t[c][i]=v}
+  S.sched=sched;S.t=t;S.ct={};S.cn={};if(o.ct&&typeof o.ct==='object')for(const[k,v]of Object.entries(o.ct))if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(v)&&v.every(x=>/^\d\d:\d\d$/.test(x)))S.ct[k]=v.slice(0,2);if(o.cn&&typeof o.cn==='object')for(const[k,v]of Object.entries(o.cn))if(/^\d{4}-\d\d-\d\d$/.test(k))S.cn[k]=String(v).slice(0,40);if(o.train&&typeof o.train==='object')S.train={schema:String(o.train.schema||'').slice(0,6000),notes:Array.isArray(o.train.notes)?o.train.notes.map(String).slice(-40):[],acts:Array.isArray(o.train.acts)?o.train.acts.filter(a=>a&&/^\d{4}-\d\d-\d\d$/.test(a.d)).map(a=>({d:a.d,s:String(a.s||'').slice(0,40),m:+a.m||0,i:INT.includes(a.i)?a.i:'matig',n:String(a.n||'').slice(0,120)})).slice(0,200):[],hevy:null,plan:null};S.contract=Math.min(80,Math.max(0,Number(o.contract)||38));S.pause=Math.min(120,Math.max(0,Number(o.pause)||0))}
+
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,k=el.dataset.k;
+  if(a!=='reset')resetArmed=false;
+  if(a==='noop')return;
+  if(a==='tw'){const f=el.dataset.f,cur=f==='perWeek'?perWeek():cardioWeek();S.train[f]=Math.max(f==='perWeek'?1:0,Math.min(f==='perWeek'?6:3,cur+ +el.dataset.d));save();render();return}
+  if(a==='tsub'){trainSub=el.dataset.sub;render();return}
+  if(a==='send'){send();return}
+  if(a==='pref'){S.prefs=S.prefs||{};const per=periodOf(S.anchor);S.prefs.weekends=Math.max(0,Math.min(per.weeks,(S.prefs.weekends!=null?S.prefs.weekends:2)+ +el.dataset.d));save();render();return}
+  if(a==='prefn'){S.prefs=S.prefs||{};S.prefs.nights=Math.max(0,Math.min(14,nightTarget()+ +el.dataset.d));save();render();return}
+  if(a==='prefrow'){S.prefs=S.prefs||{};S.prefs.maxRow=Math.max(3,Math.min(7,maxRow()+ +el.dataset.d));save();render();return}
+  if(a==='replan'){const snap=JSON.stringify(S.sched),per=periodOf(S.anchor);clearPlan(per);const n=periodFill(per);undo=snap;save();render();toast(n+' dagen opnieuw gepland');return}
+  if(a==='tolist'){openList(periodOf(S.anchor));return}
+  if(a==='tick'){const p=el.dataset.p,T=S.tick[p]=S.tick[p]||[],i=T.indexOf(k);if(i<0)T.push(k);else T.splice(i,1);save();openList(periodOf(k));return}
+  if(a==='copyper'){const per=periodOf(S.anchor);copy(per.key+' ('+dl(per.start)+' – '+dl(per.end)+')\n'+days(per.start,per.weeks*7).map(k=>dl(k)+': '+(isW(g(k))?SH[g(k)].n+' '+timesK(k):SH[g(k)].n)).join('\n')+'\nTotaal: '+num(pHours(per))+' u');return}
+  if(a==='newchat'){chat=[];saveChat();render();return}
+  if(a==='af'){AF[el.dataset.f]=el.dataset.v}
+  if(a==='addact'){const sp=SPORTS.slice(0,-1).includes(AF.sport)?AF.sport:(AF.other.trim()||'Anders');if(/^\d{4}-\d\d-\d\d$/.test(AF.date)){S.train.acts.push({d:AF.date,s:sp.slice(0,40),m:Math.max(0,Math.min(600,+AF.min||0)),i:AF.int,n:AF.note.trim().slice(0,120)});S.train.acts.sort((x,y)=>x.d<y.d?1:-1);AF.note='';toast(sp+' opgeslagen')}}
+  if(a==='delact'){S.train.acts.splice(+el.dataset.i,1)}
+  if(a==='cal'){calSync(false);return}
+  if(a==='calauto'){S.cal.auto=el.checked;save();return}
+  if(a==='hevy'){hevySync();return}
+  if(a==='plan'){makePlan();return}
+  if(a==='saveschema'){S.train.schema=$('schema').value.slice(0,6000);toast('Schema bewaard')}
+  if(a==='addnote'){const v=$('newnote').value.trim().slice(0,200);if(v)S.train.notes.push(v)}
+  if(a==='delnote'){S.train.notes.splice(+el.dataset.i,1)}
+  if(a==='ask'){send(el.dataset.q);return}
+  if(a==='noimg'){img=null;render();return}
+  if(a==='undo'){try{S.sched=JSON.parse(undo)}catch(err){}undo=null;toast('Teruggezet')}
+  if(a==='tab'){S.tab=el.dataset.tab;$('sheet').hidden=true}
+  else if(a==='open'){openSheet(k);save();render();return}
+  else if(a==='close'){$('sheet').hidden=true}
+  else if(a==='set'){const v=el.dataset.c,ce=S.cev&&S.cev[k];if(v==='?')delete S.sched[k];else S.sched[k]=v;S.ct=S.ct||{};S.cn=S.cn||{};if(ce&&ce.c===v){S.ct[k]=ce.t;S.cn[k]=ce.n}else{delete S.ct[k];delete S.cn[k]}S.sel=k}
+  else if(a==='fromcal'){const ce=S.cev&&S.cev[k];if(ce){S.sched[k]=ce.c;S.ct=S.ct||{};S.cn=S.cn||{};S.ct[k]=ce.t;S.cn[k]=ce.n}}
+  else if(a==='sel'){S.sel=k}
+  else if(a==='advise'){S.sel=k;S.anchor=k;S.tab='advies';$('sheet').hidden=true;scrollTo(0,0)}
+  else if(a==='view'){S.view=el.dataset.v}
+  else if(a==='today'){S.anchor=today;S.sel=today}
+  else if(a==='nav'&&S.tab==='plan'){const per=periodOf(S.anchor);S.anchor=+el.dataset.d>0?addK(per.end,1):periodOf(addK(per.start,-1)).start}
+  else if(a==='nav'){const d=+el.dataset.d,x=P(S.anchor);S.anchor=S.tab==='rooster'&&S.view==='maand'?K(new Date(x.getFullYear(),x.getMonth()+d,1)):K(add(x,7*d*(S.tab==='plan'?4:1)))}
+  else if(a==='autofill'){const snap=JSON.stringify(S.sched),n=periodFill(periodOf(S.anchor));if(n)undo=snap;toast(n+' dagen ingevuld')}
+  else if(a==='copyjson'){copy(JSON.stringify({sched:S.sched,ct:S.ct,cn:S.cn,cev:S.cev,pev:S.pev,t:S.t,contract:S.contract,pause:S.pause,train:S.train}));return}
+  else if(a==='copytxt'){copy(exportTxt());return}
+  else if(a==='import'){try{importData($('imp').value);toast('Back-up geladen')}catch(err){toast('Dat is geen geldige back-up');return}}
+  else if(a==='sample'){const s=sample();s.tab=S.tab;s.train=S.train;S=s;toast('Voorbeeldrooster geladen')}
+  else if(a==='reset'){if(resetArmed){S.sched={};resetArmed=false;toast('Rooster gewist')}else resetArmed=true}
+  save();render()});
+
+document.addEventListener('input',e=>{
+  if(e.target.dataset&&e.target.dataset.kw){S.cal.kw=e.target.value;clearTimeout(window.__kw);window.__kw=setTimeout(save,500);return}
+  if(e.target.dataset&&e.target.dataset.split){S.train.split=e.target.value.slice(0,120);clearTimeout(window.__sp);window.__sp=setTimeout(save,600);return}
+  const f=e.target.dataset&&e.target.dataset.af;if(f){AF[f]=e.target.value;return}
+  const bf=e.target.dataset&&e.target.dataset.b;if(bf){const v=e.target.value;S.train.body[bf]=e.target.type==='number'?(v===''?'':+v):v.slice(0,200);clearTimeout(window.__bt);window.__bt=setTimeout(save,600);return}
+  if(e.target.id==='q'){draft=e.target.value;e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+'px'}
+});
+
+document.addEventListener('change',async e=>{
+  if(e.target.dataset&&e.target.dataset.pt){S.ptarget=S.ptarget||{};const v=+e.target.value;if(v>0)S.ptarget[e.target.dataset.pt]=v;else delete S.ptarget[e.target.dataset.pt];save();render();return}
+  if(e.target.id==='zepp'){const f=e.target.files[0];if(f){img=await shrink(f);S.tab='coach';render();send('Lees deze Zepp-screenshot uit en sla de gegevens op met log_watch. Geef daarna in 2 zinnen wat dit betekent voor mijn training en herstel.')}return}
+  if(e.target.id==='schemafile'){const f=e.target.files[0];if(f)importSchema(f);return}
+  if(e.target.id==='file'){const f=e.target.files[0];if(f){img=await shrink(f);render()}return}
+  const s=e.target.dataset.set;if(!s)return;const v=e.target.value;
+  if(s.startsWith('t.')){const[,c,i]=s.split('.');if(/^\d\d:\d\d$/.test(v))S.t[c][+i]=v}else{const n=Number(v);if(n>=0&&n<=120)S[s]=n}
+  save();render()
+});
+document.addEventListener('toggle',e=>{if(e.target.id==='set')setOpen=e.target.open},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden){$('sheet').hidden=true}});
+render();
+}
+</script>
+</body>
+</html>
