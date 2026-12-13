@@ -60,7 +60,7 @@ details>summary::-webkit-details-marker{display:none}
 {
 const SH={V:{n:'Vroeg',a:'vroege ',c:'#f59e0b',o:0},L:{n:'Laat',a:'late ',c:'#3b82f6',o:1},N:{n:'Nacht',a:'nacht',c:'#a78bfa',o:2},X:{n:'Vrij',a:'',c:'#22c55e'},'?':{n:'Open',a:'',c:'#94a3b8'}};
 const CAT={slaap:['Slaap','#818cf8'],eten:['Voeding','#fb923c'],sport:['Sport','#34d399'],licht:['Daglicht','#facc15'],cafeine:['Cafeïne','#d4a373'],dienst:['Dienst','#e6ebf2']};
-const DEF_T={V:['07:00','15:30'],L:['14:30','23:00'],N:['22:30','07:00']};
+const DEF_T={V:['07:00','16:00'],L:['14:00','23:00'],N:['22:00','07:00']};
 const DN=['ma','di','wo','do','vr','za','zo'],DL=['maandag','dinsdag','woensdag','donderdag','vrijdag','zaterdag','zondag'];
 const MN=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'],ML=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'];
 const pad=n=>String(n).padStart(2,'0');
@@ -83,10 +83,12 @@ const $=id=>document.getElementById(id);
 
 function sample(){const now=new Date();let m=mon(now);if(now.getDay()===0||now.getDay()===6)m=add(m,7);
   const sched={};[...'VVLXXNNNXX??LV'].forEach((c,i)=>sched[K(add(m,i))]=c);
-  return{sched,t:JSON.parse(JSON.stringify(DEF_T)),contract:38,pause:30,view:'week',anchor:K(m),sel:K(m),tab:'rooster'}}
+  return{sched,t:JSON.parse(JSON.stringify(DEF_T)),contract:38,pause:0,mig9:1,view:'week',anchor:K(m),sel:K(m),tab:'rooster'}}
 function load(){try{const s=JSON.parse(localStorage.getItem('dienstcoach-v1'));if(s&&s.sched&&s.t)return s}catch(e){}return sample()}
 function save(){S.savedAt=Date.now();try{localStorage.setItem('dienstcoach-v1',JSON.stringify(S))}catch(e){}if(typeof cloudSave==='function')cloudSave()}
 let S=load(),setOpen=false,resetArmed=false,trainSub='week';
+// eenmalig: diensten duren 9 uur en de pauze telt mee als werktijd
+if(!S.mig9){const old={V:['07:00','15:30'],L:['14:30','23:00'],N:['22:30','07:00']};for(const c of['V','L','N'])if(S.t&&S.t[c]&&S.t[c][0]===old[c][0]&&S.t[c][1]===old[c][1])S.t[c]=DEF_T[c].slice();S.pause=0;S.mig9=1}
 if(!S.train)S.train={schema:'',notes:[],hevy:null,plan:null};
 if(!S.train.acts)S.train.acts=[];
 if(!S.cal)S.cal={auto:true,at:0,msg:'',kw:'dienst, vroeg, laat, nacht, spoed, noodhulp, i&s, piket'};
