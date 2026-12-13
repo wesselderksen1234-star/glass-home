@@ -157,20 +157,37 @@ function evPen(k,c){const ev=(S.pev&&S.pev[k])||[];if(!ev.length||!isW(c))return
 const evCount=per=>days(per.start,per.weeks*7).reduce((a,k)=>a+((S.pev&&S.pev[k])||[]).length,0);
 function combos(arr,n){if(n<=0)return[[]];if(arr.length<n)return[];const[h,...t]=arr;return combos(t,n-1).map(c=>[h,...c]).concat(combos(t,n))}
 const freeWeekends=(per,sch=S.sched)=>{let n=0;for(let i=0;i<per.weeks;i++){const sa=addK(per.start,i*7+5),su=addK(sa,1),fr=addK(sa,-1);if(g(sa,sch)==='X'&&g(su,sch)==='X'&&g(fr,sch)!=='N')n++}return n};
-function periodFill(per){const all=days(per.start,per.weeks*7),ks=all.filter(k=>k>=today&&g(k)==='?');if(!ks.length)return 0;
-  const tg=pTarget(per),want=Math.min((S.prefs&&S.prefs.weekends!=null)?S.prefs.weekends:2,per.weeks),pats=['VVLNNXXX','VLLNNXXX','VVLLNXXX','VVLLNNXXX','VVLLXX','VVLLXXX','VVVLLXX','VLLNNXX','VVLNNXX','LLNNXXX','VLNXX','VVLLNXX'];
-  const wk=[];for(let i=0;i<per.weeks;i++){const sa=addK(per.start,i*7+5),su=addK(sa,1);if([sa,su].every(k=>(g(k)==='?'&&k>=today)||g(k)==='X'))wk.push([sa,su])}
-  let cs=combos(wk,Math.min(want,wk.length));if(!cs.length)cs=[[]];let bs=null,bv=1e9;
-  const evalS=sch=>{let v=analyze(sch,addK(per.start,-3),addK(per.end,7)).reduce((a,i)=>a+i.w,0)+ks.reduce((a,k)=>a+evPen(k,sch[k]),0);const h=all.reduce((a,k)=>a+hrsK(k,sch),0);
-    const nN=all.filter(k=>g(k,sch)==='N').length;
-    return v+Math.abs(h-tg)*1.5+(h>tg+4?(h-tg)*3:0)+Math.max(0,want-freeWeekends(per,sch))*15+Math.abs(nN-nightTarget())*9};
-  for(const c of cs){const forced=new Set(c.flat());for(const pt of pats)for(let o=0;o<pt.length;o++){const sch={...S.sched};
-    ks.forEach(k=>{sch[k]=forced.has(k)?'X':pt[(dayIdx(k)-dayIdx(per.start)+o)%pt.length]});
-    for(const[sa]of c){const fr=addK(sa,-1);if(ks.includes(fr)&&sch[fr]==='N')sch[fr]='X'}
-    const v=evalS(sch);if(v<bv){bv=v;bs=sch}}}
-  // verfijnen: per dag proberen of een andere dienst beter past (bijv. rond eigen afspraken)
-  for(let pass=0;pass<2;pass++)for(const k of ks){const cur=bs[k];for(const c of['X','V','L','N']){if(c===cur)continue;const t={...bs,[k]:c},v=evalS(t);if(v<bv-0.01){bv=v;bs=t}}}
-  ks.forEach(k=>S.sched[k]=bs[k]);return ks.length}
+/* ---------- blok-gebaseerde periodeplanner ----------
+   Bouwt open dagen alleen op uit gezonde blokken: V×2–3, L×2–3, N×2–3 gevolgd door ≥2× vrij.
+   Elke kandidaat wordt beoordeeld met analyze(): elke waarschuwing kost 1000 punten. */
+function rng(seed){let t=seed>>>0;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}}
+function periodFill(per,seed){const all=days(per.start,per.weeks*7),ks=all.filter(k=>k>=today&&g(k)==='?');if(!ks.length)return 0;
+  const open=new Set(ks),tg=pTarget(per),want=Math.min((S.prefs&&S.prefs.weekends!=null)?S.prefs.weekends:2,per.weeks),nt=nightTarget(),rnd=rng(seed||Date.now());
+  const wk=[];for(let i=0;i<per.weeks;i++){const sa=addK(per.start,i*7+5),su=addK(sa,1);if([sa,su].every(k=>open.has(k)||g(k)==='X'))wk.push([sa,su])}
+  let cs=combos(wk,Math.min(want,wk.length));if(!cs.length)cs=[[]];
+  const evalS=sch=>{const iss=analyze(sch,addK(per.start,-3),addK(per.end,7));const h=all.reduce((a,k)=>a+hrsK(k,sch),0),nN=all.filter(k=>g(k,sch)==='N').length;
+    return{v:iss.length*1000+ks.reduce((a,k)=>a+evPen(k,sch[k]),0)+Math.abs(h-tg)*3+(h>tg+4?(h-tg)*3:0)+Math.max(0,want-freeWeekends(per,sch))*15+Math.abs(nN-nt)*9,iss:iss.length}};
+  const NEXT={V:'L',L:'N',N:'X',X:'V'};
+  function build(forced){const sch={...S.sched},ok=k=>open.has(k)&&!forced.has(k)&&!sch[k];let i=0,prev=g(addK(ks[0],-1));const L=ks.length;
+    const isFree=k=>open.has(k)?(!sch[k]&&!forced.has(k))||sch[k]==='X'||forced.has(k):(g(k)==='X'||(g(k)==='?'&&k>per.end));
+    while(i<L){const k=ks[i];if(sch[k]){i++;continue}if(forced.has(k)){sch[k]='X';prev='X';i++;continue}
+      let run=0;while(run<4&&ok(addK(k,run)))run++;
+      const opts=[];
+      for(const t of['V','L','N'])for(const n of[2,3]){if(n>run)continue;
+        if(t==='N'){const a1=addK(k,n),a2=addK(k,n+1);if(!isFree(a1)||!isFree(a2))continue;
+          let bad=false;for(let j=0;j<n;j++){const d=addK(k,j);if(wd(d)===4&&forced.has(addK(d,1)))bad=true}if(bad)continue}
+        let w=t===NEXT[prev]?6:t===prev?0.3:prev==='X'||prev==='?'?(t==='V'?4:t==='L'?2:1.5):1;
+        if(t==='N'&&nt===0)w=0;opts.push({t,n,w})}
+      opts.push({t:'X',n:1,w:2.2});
+      let tot=opts.reduce((a,o)=>a+o.w,0),r=rnd()*tot,pick=opts[opts.length-1];for(const o of opts){r-=o.w;if(r<=0){pick=o;break}}
+      if(pick.t==='X'){sch[k]='X';prev='X';i++;continue}
+      for(let j=0;j<pick.n;j++)sch[addK(k,j)]=pick.t;
+      if(pick.t==='N'){for(let j=0;j<2;j++){const d=addK(k,pick.n+j);if(open.has(d)&&!sch[d])sch[d]='X'}}
+      prev=pick.t;i+=pick.n}
+    return sch}
+  let bs=null,bv=1e9;const tries=Math.max(1500,Math.min(4000,ks.length*120));
+  for(let t=0;t<tries;t++){const c=cs[Math.floor(rnd()*cs.length)],forced=new Set(c.flat()),sch=build(forced),e=evalS(sch);if(e.v<bv){bv=e.v;bs=sch}}
+  ks.forEach(k=>S.sched[k]=bs[k]||'X');return ks.length}
 function clearPlan(per){let n=0;for(const k of days(per.start,per.weeks*7))if(k>=today&&!(S.cev&&S.cev[k])&&S.sched[k]){delete S.sched[k];if(S.ct)delete S.ct[k];if(S.cn)delete S.cn[k];n++}return n}
 function openList(per){const T=(S.tick=S.tick||{})[per.key]=S.tick&&S.tick[per.key]||[];const ds=days(per.start,per.weeks*7).filter(k=>k>=today||isW(g(k)));
   $('sheet').innerHTML=`<div class="w-full max-w-lg mx-auto bg-card border border-line rounded-t-2xl p-4 pb-8 max-h-[85vh] overflow-y-auto" data-act="noop" role="dialog" aria-label="Overnemen in InPlanning">
@@ -190,6 +207,7 @@ function best(k){
     if(isW(c)&&isW(p)&&SH[c].o===SH[p].o+1)pen-=1;
     if(c==='V'&&(p==='X'||p==='?'))pen-=.5;
     if(c==='X'&&p==='N')pen-=3;
+    if(c==='N'&&p!=='N'&&n!=='N'&&p!=='?'&&n!=='?')pen+=20;
     return{c,pen,iss,h}}).sort((a,b)=>a.pen-b.pen);
   const b=all[0],c=b.c,parts=[];
   if(c==='X'){
@@ -442,7 +460,7 @@ function vPlan(){const per=periodOf(S.anchor),tg=pTarget(per),hp=pHours(per),wee
    <div class="flex items-center justify-between gap-3 mt-4"><div><div class="text-sm font-semibold">Vrije weekenden</div><div class="text-xs text-mut">${freeWeekends(per)} van ${Math.min(S.prefs&&S.prefs.weekends!=null?S.prefs.weekends:2,per.weeks)} gewenst</div></div><div class="flex items-center gap-1"><button class="ib" data-act="pref" data-d="-1" aria-label="Minder">−</button><b class="w-6 text-center tabular-nums">${S.prefs&&S.prefs.weekends!=null?S.prefs.weekends:2}</b><button class="ib" data-act="pref" data-d="1" aria-label="Meer">+</button></div></div>
    <div class="flex items-center justify-between gap-3 mt-3"><div><div class="text-sm font-semibold">Nachtdiensten</div><div class="text-xs text-mut">${cnt('N')} gepland · ${nightTarget()} gewenst</div></div><div class="flex items-center gap-1"><button class="ib" data-act="prefn" data-d="-1" aria-label="Minder">−</button><b class="w-6 text-center tabular-nums">${nightTarget()}</b><button class="ib" data-act="prefn" data-d="1" aria-label="Meer">+</button></div></div>
    <div class="flex items-center justify-between gap-3 mt-3"><div><div class="text-sm font-semibold">Max. werkdagen op rij</div><div class="text-xs text-mut">Daarna altijd een vrije dag</div></div><div class="flex items-center gap-1"><button class="ib" data-act="prefrow" data-d="-1" aria-label="Minder">−</button><b class="w-6 text-center tabular-nums">${maxRow()}</b><button class="ib" data-act="prefrow" data-d="1" aria-label="Meer">+</button></div></div>
-   <div class="grid grid-cols-2 gap-2 mt-4"><button class="btn pri" data-act="${opens.length?'autofill':'replan'}">${opens.length?'Vul slim in':'Opnieuw plannen'}</button><button class="btn" data-act="tolist">Naar InPlanning</button></div>
+   <div class="grid grid-cols-2 gap-2 mt-4"><button class="btn pri" data-act="${opens.length?'autofill':'replan'}">${opens.length?'Vul slim in':'Opnieuw plannen'}</button><button class="btn" data-act="tolist">Naar InPlanning</button>${AI?'<button class="btn col-span-2" data-act="aiplan">Plan met AI-coach</button>':''}</div>
    <p class="text-xs mt-3 ${S.pev?'text-emerald-300':'text-mut'}">${S.pev?`Agenda: ${evCount(per)} eigen ${evCount(per)===1?'afspraak':'afspraken'} in deze periode ${evCount(per)===1?'wordt':'worden'} meegenomen.`:MCP?'Agenda: nog geen afspraken opgehaald. Tik bij Rooster → Instellingen op Synchroniseer.':'Agenda niet gekoppeld.'}</p>
    ${undo?'<button class="text-xs text-mut underline mt-2" data-act="undo">Laatste planning ongedaan maken</button>':''}
    <details class="mt-3 text-xs text-mut"><summary class="cursor-pointer underline">Hoe plant het algoritme?${S.pev?` · ${evCount(per)} eigen afspraken meegenomen`:''}</summary><p class="mt-1">De planner roteert vooruit (vroeg → laat → nacht → vrij), houdt minimaal 11 u rust en 46 u na 3+ nachten, en laat bestaande diensten uit je agenda staan. Hij kijkt ook naar de laatste dagen van de vorige periode en de eerste week van de volgende, zodat de overgang klopt (geen te korte rust, geen achteruit draaien, geen 7 werkdagen op rij). Dagen met een eigen afspraak uit je agenda krijgt hij liever vrij, en een dienst die over een afspraak heen valt (inclusief een uur reistijd) vermijdt hij.</p></details></section>`;
@@ -841,6 +859,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   if(a==='pref'){S.prefs=S.prefs||{};const per=periodOf(S.anchor);S.prefs.weekends=Math.max(0,Math.min(per.weeks,(S.prefs.weekends!=null?S.prefs.weekends:2)+ +el.dataset.d));save();render();return}
   if(a==='prefn'){S.prefs=S.prefs||{};S.prefs.nights=Math.max(0,Math.min(14,nightTarget()+ +el.dataset.d));save();render();return}
   if(a==='prefrow'){S.prefs=S.prefs||{};S.prefs.maxRow=Math.max(3,Math.min(7,maxRow()+ +el.dataset.d));save();render();return}
+  if(a==='aiplan'){const per=periodOf(S.anchor),all=days(per.start,per.weeks*7),op=all.filter(x=>x>=today&&g(x)==='?');S.tab='coach';$('sheet').hidden=true;render();
+    send(`Plan mijn rooster voor ${per.key} (${per.start} t/m ${per.end}). Urendoel ${num(pTarget(per))} u, nu gepland ${num(pHours(per))} u. Open dagen: ${op.length?op.join(', '):'geen (stel verbeteringen voor in de bestaande planning)'}. Wensen: ${S.prefs&&S.prefs.weekends!=null?S.prefs.weekends:2} vrije weekenden, ${nightTarget()} nachten, max ${maxRow()} werkdagen op rij. Werk in blokken: 2–3× vroeg, 2–3× laat, nachten altijd 2–3 achter elkaar gevolgd door minimaal 2 vrije dagen, nooit een losse nacht en geen nacht op de vrijdag vóór een vrij weekend. Houd rekening met mijn eigen afspraken. Controleer je voorstel met schedule_stats (uren en waarschuwingen moeten kloppen, 0 waarschuwingen), zet het met set_shifts en leg in 3–4 korte punten uit waarom dit rooster het beste past bij mijn herstel en diensten.`);return}
   if(a==='replan'){const snap=JSON.stringify(S.sched),per=periodOf(S.anchor);clearPlan(per);const n=periodFill(per);undo=snap;save();render();toast(n+' dagen opnieuw gepland');return}
   if(a==='tolist'){openList(periodOf(S.anchor));return}
   if(a==='tick'){const p=el.dataset.p,T=S.tick[p]=S.tick[p]||[],i=T.indexOf(k);if(i<0)T.push(k);else T.splice(i,1);save();openList(periodOf(k));return}
